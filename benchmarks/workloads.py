@@ -27,6 +27,10 @@ FULL_PERIODS = (112, 1_000, 10_000, 100_000)
 FULL_CANDIDATES = (21, 1_000, 100_000)
 SMOKE_PERIODS = (112,)
 SMOKE_CANDIDATES = (21,)
+PORTFOLIO_PERIODS = 112
+PORTFOLIO_GRID = 21
+FULL_PRODUCTS = (100, 1_000)
+SMOKE_PRODUCTS = (10,)
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +70,25 @@ def candidate_prices(count: int) -> tuple[float, ...]:
     return (*(min(high, low + step * index) for index in range(count - 1)), high)
 
 
+@cache
+def portfolio(products: int) -> tuple[tuple[tuple[Observation, ...], tuple[float, ...]], ...]:
+    """Independent products, each with its own seed and a price grid over its fitted range.
+
+    Product ``i`` uses seed ``i``. Grids come from an untimed preliminary fit, so the
+    timed call repeats the fit and projects the same prices.
+    """
+    scenario = replace(scenario_by_id(SCENARIO_ID), periods=PORTFOLIO_PERIODS)
+    items = []
+    for seed in range(products):
+        rows = scenario.generate(seed).observations
+        fitted = _fit(rows)
+        low, high = fitted.min_fitted_price, fitted.max_fitted_price
+        step = (high - low) / (PORTFOLIO_GRID - 1)
+        grid = (*(min(high, low + step * i) for i in range(PORTFOLIO_GRID - 1)), high)
+        items.append((rows, grid))
+    return tuple(items)
+
+
 def _build_observations(rows: tuple[tuple, ...]) -> tuple[Observation, ...]:
     return tuple(Observation(period, price, units) for period, price, units in rows)
 
@@ -78,8 +101,14 @@ def _project(prices: tuple[float, ...]) -> tuple:
     return study().scenarios(prices, unit_cost=UNIT_COST)
 
 
+def _price_portfolio(items: tuple) -> list[tuple]:
+    return [_fit(rows).scenarios(grid, unit_cost=UNIT_COST) for rows, grid in items]
+
+
 def workloads(
-    periods: tuple[int, ...] = FULL_PERIODS, candidates: tuple[int, ...] = FULL_CANDIDATES
+    periods: tuple[int, ...] = FULL_PERIODS,
+    candidates: tuple[int, ...] = FULL_CANDIDATES,
+    products: tuple[int, ...] = FULL_PRODUCTS,
 ) -> list[Workload]:
     """Workloads in reporting order, named ``<operation>/<size>``."""
     selected = [
@@ -89,5 +118,8 @@ def workloads(
     selected += [Workload(f"fit_demand/{n}", n, lambda n=n: observations(n), _fit) for n in periods]
     selected += [
         Workload(f"scenarios/{k}", k, lambda k=k: candidate_prices(k), _project) for k in candidates
+    ]
+    selected += [
+        Workload(f"portfolio/{p}", p, lambda p=p: portfolio(p), _price_portfolio) for p in products
     ]
     return selected

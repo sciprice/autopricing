@@ -212,7 +212,7 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 | A3 Independent baselines through a method interface | P1 | A1 | Proposed |
 | A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Proposed |
 | A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
-| A6 Published benchmark page with traceable results | P2 | A1, Pages publication | Blocked |
+| A6 Published benchmark page with traceable results | P2 | A1 | Proposed |
 | A7 Elasticity and optimization benchmarks | P3 | Matching functionality | Blocked |
 
 - **A1 acceptance.** Five documented scenarios across demand, causal and robustness
@@ -239,8 +239,8 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 
 | Task | Priority | Depends on | Status |
 | --- | --- | --- | --- |
-| B1 Python performance baseline with pyperf and CI smoke runs | P1 | — | In review |
-| B2 Profiling report and candidate kernel selection | P2 | B1 | Proposed |
+| B1 Python performance baseline with pyperf and CI smoke runs | P1 | — | Done in [PR #7](https://github.com/sciprice/autopricing/pull/7) |
+| B2 Profiling report and candidate kernel selection | P2 | B1 | In review |
 | B3 Batch scenario evaluation API in pure Python | P2 | B2, API review | Proposed |
 | B4 Time-boxed native kernel experiment on a branch | P3 | B2, B3, decision 0002 | Blocked |
 | B5 Parity tests, Rust CI and cross-platform wheels | P3 | Positive B4 result | Blocked |
@@ -253,6 +253,14 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
   and 32 ms. Every operation cost about 170–320 ns per row or candidate. These
   timings show where per-object Python overhead sits. They do not establish a bottleneck
   for realistic single-product workloads.
+- **Profiling result (B2, 2026-12-13).** See the
+  [profiling report](docs/reports/2026-12-profiling.md). No operation justifies native
+  code. Time goes into creating and traversing Python objects. With prepared arrays,
+  NumPy projected 100,000 prices about 300 times faster than `scenarios`. Converting
+  `Observation` rows cost about as much as the current computation, and a pure-Python
+  list path was about 4 times faster. A columnar batch API (B3) comes before any Rust
+  experiment, and B4 stays blocked until a non-vectorizable workload takes more than
+  about one second.
 - **B1 acceptance.** Local suite covers fitting and scenario projection across series
   lengths and candidate counts. Results report median, dispersion, hardware, Python
   build and repetitions. CI only checks that benchmarks run.
@@ -271,7 +279,7 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 | C1 README redesign with an executable, CI-checked quickstart | P1 | — | Proposed |
 | C2 Workflow diagram distinguishing implemented and planned stages | P2 | C1 | Proposed |
 | C3 Extension guide for scenarios, baselines and estimators | P2 | A3 | Proposed |
-| C4 Publish documentation and benchmark methodology | P1 | Pages approval | In review |
+| C4 Publish documentation and benchmark methodology | P1 | Pages approval | Done in [PR #8](https://github.com/sciprice/autopricing/pull/8) |
 
 - **C1 acceptance.** Describes only current behavior. The quickstart runs in CI. Badges
   are limited to live checks. No unpublished installation commands or performance

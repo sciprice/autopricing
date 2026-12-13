@@ -17,7 +17,9 @@ uv run --locked pytest benchmarks/tests
 | `evaluate.py` | Harness integrity checks, metrics and summaries |
 | `run.py` | Command line, environment capture, JSON and CSV output |
 | `workloads.py` | Computational workloads with untimed, cached setup |
-| `performance.py` | pyperf suite over the workloads |
+| `kernels.py` | Alternative computation strategies with parity to the public API |
+| `performance.py` | pyperf suite over the workloads and, with `--suite kernels`, the kernels |
+| `profiling.py` | cProfile summaries of the workloads |
 | `schemas/result.schema.json` | Result format, version 1 |
 | `tests/` | Reproducibility, ground-truth, harness and workload tests |
 
