@@ -260,8 +260,8 @@ error.
 - **A3 acceptance.** The harness owns splits and scoring for every method. At least one
   independent baseline (for example a log-log OLS) runs on the same data. Unfavorable
   AutoPricing results are reported. **Decision:** Approve any new development
-  dependencies, such as NumPy or statsmodels. Proposed in PR #11: none, because the
-  baseline uses the standard library.
+  dependencies, such as NumPy or statsmodels. Approved by SciPrice on 2026-12-13: no new
+  development dependencies, because the baseline uses the standard library.
 - **A4 acceptance.** Results report selection stability across origins. Validation
   sizes are fixed before observing outcomes.
 - **A5 acceptance.** Download script pins a SHA-256 and documents cleaning, returns and
