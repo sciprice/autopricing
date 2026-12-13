@@ -29,4 +29,23 @@ in advance based on the decision horizon and available history. Inspect `validat
 `study.scenarios([price_a, price_b], unit_cost=cost)` to compare caller-selected prices.
 Use the same currency and unit basis for price and cost.
 
+## Many candidate prices
+
+`study.scenario_batch(prices, unit_cost=cost)` returns the same projections as
+`scenarios` for a list or tuple of prices, as three aligned columns in a `ScenarioBatch`.
+When prices are plain Python floats or ints, it avoids creating one object per price,
+which matters for thousands of candidates. Other numbers, such as NumPy scalars, take the
+slower per-price path, so convert them with `float` first.
+
+```python
+batch = study.scenario_batch([8.0, 9.5, 11.0], unit_cost=5.0)
+for price, units, contribution in zip(
+    batch.prices, batch.projected_units, batch.projected_contribution, strict=True
+):
+    print(price, units, contribution)
+```
+
+Values and error messages match `scenarios` exactly. Other containers, such as
+generators or arrays, are rejected; pass them to `scenarios` or convert them to a list.
+
 See the [evaluation protocol and its limits](methodology.md).

@@ -15,7 +15,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from functools import cache
 
-from autopricing import DemandStudy, Observation, fit_demand
+from autopricing import DemandStudy, Observation, ScenarioBatch, fit_demand
 from benchmarks.synthetic import scenario_by_id
 
 SEED = 0
@@ -101,6 +101,10 @@ def _project(prices: tuple[float, ...]) -> tuple:
     return study().scenarios(prices, unit_cost=UNIT_COST)
 
 
+def _project_batch(prices: tuple[float, ...]) -> ScenarioBatch:
+    return study().scenario_batch(prices, unit_cost=UNIT_COST)
+
+
 def _price_portfolio(items: tuple) -> list[tuple]:
     return [_fit(rows).scenarios(grid, unit_cost=UNIT_COST) for rows, grid in items]
 
@@ -118,6 +122,10 @@ def workloads(
     selected += [Workload(f"fit_demand/{n}", n, lambda n=n: observations(n), _fit) for n in periods]
     selected += [
         Workload(f"scenarios/{k}", k, lambda k=k: candidate_prices(k), _project) for k in candidates
+    ]
+    selected += [
+        Workload(f"scenario_batch/{k}", k, lambda k=k: candidate_prices(k), _project_batch)
+        for k in candidates
     ]
     selected += [
         Workload(f"portfolio/{p}", p, lambda p=p: portfolio(p), _price_portfolio) for p in products

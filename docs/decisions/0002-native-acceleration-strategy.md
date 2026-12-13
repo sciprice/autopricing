@@ -66,3 +66,19 @@ orjson build per Python version.
 
 Rayon, ndarray, nalgebra, Arrow and Polars plugins are deferred until a concrete
 requirement needs them.
+
+## Note · batch projection reference (task B3)
+
+`DemandStudy.scenario_batch` and the private `_Model.predict_many` are the pure-Python
+reference for batch projection. Their results equal `DemandStudy.scenarios` bit for bit.
+For float prices and a float unit cost, native parity for projections is therefore
+exact, not tolerance-based. A native kernel must evaluate `intercept + slope × price`,
+then the zero floor, then `(price − unit_cost) × units`, in that order, in IEEE double
+precision. It must not use fused multiply-add or floating-point contraction. Integer
+inputs follow Python's mixed arithmetic. For example, an integer price minus an integer
+cost is exact before it is converted. A native kernel must match that or convert inputs
+at the boundary and document the difference. Following SciPrice's lists-only decision,
+`ScenarioBatch` holds tuples: projected units and contributions are floats, and prices
+are the caller's values unchanged. Point 4's preference for arrays or buffers remains
+open for B4. B4 must measure tuple conversion end to end, or propose an array-backed
+result type through API review.

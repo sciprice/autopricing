@@ -26,7 +26,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 def test_workload_names_cover_every_size_once():
     names = [workload.name for workload in workloads()]
 
-    expected = 2 * len(FULL_PERIODS) + len(FULL_CANDIDATES) + len(FULL_PRODUCTS)
+    expected = 2 * len(FULL_PERIODS) + 2 * len(FULL_CANDIDATES) + len(FULL_PRODUCTS)
     assert len(names) == len(set(names)) == expected
     assert names[0] == "observations/112" and names[-1] == "portfolio/1000"
 
@@ -47,6 +47,8 @@ def test_smoke_workloads_return_complete_results(workload):
 
     if workload.name.startswith("fit_demand"):
         assert isinstance(result, DemandStudy)
+    elif workload.name.startswith("scenario_batch"):
+        assert len(result.prices) == len(result.projected_units) == workload.size
     elif workload.name.startswith("portfolio"):
         assert len(result) == workload.size
         assert all(len(projections) == 21 for projections in result)

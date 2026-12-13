@@ -240,8 +240,8 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 | Task | Priority | Depends on | Status |
 | --- | --- | --- | --- |
 | B1 Python performance baseline with pyperf and CI smoke runs | P1 | — | Done in [PR #7](https://github.com/sciprice/autopricing/pull/7) |
-| B2 Profiling report and candidate kernel selection | P2 | B1 | In review |
-| B3 Batch scenario evaluation API in pure Python | P2 | B2, API review | Proposed |
+| B2 Profiling report and candidate kernel selection | P2 | B1 | Done in [PR #9](https://github.com/sciprice/autopricing/pull/9) |
+| B3 Batch scenario evaluation API in pure Python | P2 | B2, API review | In review |
 | B4 Time-boxed native kernel experiment on a branch | P3 | B2, B3, decision 0002 | Blocked |
 | B5 Parity tests, Rust CI and cross-platform wheels | P3 | Positive B4 result | Blocked |
 
@@ -261,6 +261,18 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
   list path was about 4 times faster. A columnar batch API (B3) comes before any Rust
   experiment, and B4 stays blocked until a non-vectorizable workload takes more than
   about one second.
+- **Batch projection (B3, 2026-12-13).** SciPrice chose plain list and tuple inputs, with
+  no NumPy, and approved the public names `ScenarioBatch` and `DemandStudy.scenario_batch`
+  in API review. Unsupported containers raise `ValueError`, matching the package's
+  convention for invalid arguments. `DemandStudy.scenario_batch` returns a `ScenarioBatch` of columns equal to
+  `scenarios` bit for bit, with the same errors. A local pyperf run on an Apple M4 Pro
+  with CPython 3.14.6 used 20 processes with 3 values each. The load average was 4 to 5.
+  `scenarios` took 5.48 µs, 260 µs and 32.3 ms for 21, 1,000 and 100,000 prices. The batch
+  took 3.22 µs, 111 µs and 10.9 ms, about 1.7, 2.3 and 3.0 times faster. A first version
+  was about 20% faster still. It did not copy the input or check the type of `unit_cost`,
+  and review showed those gaps could break parity. Deferred:
+  columnar input to fitting, multi-product batches, and a separate signal when only the
+  mean model was eligible.
 - **B1 acceptance.** Local suite covers fitting and scenario projection across series
   lengths and candidate counts. Results report median, dispersion, hardware, Python
   build and repetitions. CI only checks that benchmarks run.

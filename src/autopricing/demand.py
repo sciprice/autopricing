@@ -34,16 +34,47 @@ class Scenario:
 
 
 @dataclass(frozen=True, slots=True)
+class ScenarioBatch:
+    """Model projections for many candidate prices, as aligned columns.
+
+    Element i of each tuple describes the i-th requested price, in request order,
+    duplicates included. Values returned by ``DemandStudy.scenario_batch`` equal the
+    matching ``Scenario`` fields from ``DemandStudy.scenarios`` bit for bit. Like
+    ``Scenario``, the constructor does not validate its arguments.
+    """
+
+    prices: tuple[float, ...]
+    projected_units: tuple[float, ...]
+    projected_contribution: tuple[float, ...]
+
+
+# Identities of the exact types for which comparing min() and max() with the bounds
+# equals comparing every price. Comparing ids avoids metaclass __hash__ and __eq__ hooks.
+_BATCH_TYPE_IDS = frozenset((id(float), id(int)))
+
+
+@dataclass(frozen=True, slots=True)
 class _Model:
     name: str
     intercept: float
     slope: float = 0.0
 
+    # predict and predict_many must apply the same operations in the same order:
+    # scenario_batch promises bitwise equality with scenarios, and native kernels
+    # will be held to the same reference.
     def predict(self, price: float) -> float:
         units = self.intercept + self.slope * price
         if not isfinite(units):
             raise ValueError("projected units are outside the supported numeric range")
         return max(0.0, units)
+
+    def predict_many(self, prices: Sequence[float]) -> list[float] | None:
+        """Floored units for every price, or None if any raw projection is not finite."""
+        raw = [self.intercept + self.slope * price for price in prices]
+        if not all(map(isfinite, raw)):
+            return None
+        # Equal to max(0.0, units) for finite units, including -0.0 -> 0.0.
+        return [units if units > 0.0 else 0.0 for units in raw]
 
 
 def _fit_linear(rows: Sequence[Observation]) -> _Model | None:
@@ -102,6 +133,64 @@ class DemandStudy:
                 raise ValueError("projected contribution is outside the supported numeric range")
             results.append(Scenario(price, units, contribution))
         return tuple(results)
+
+    def scenario_batch(
+        self, prices: list[float] | tuple[float, ...], *, unit_cost: float
+    ) -> ScenarioBatch:
+        """Project contribution for a list or tuple of prices within fitted price bounds.
+
+        Returns the values that ``scenarios(prices, unit_cost=unit_cost)`` returns, as
+        columns, bit for bit. Invalid input raises the same exception and message for
+        the first failing price. The prices are copied once at the start of the call.
+        Other containers, including list and tuple subclasses, iterators and arrays,
+        raise ValueError; use ``scenarios`` for those.
+
+        Only prices of exact type float or int, with a float or int unit cost, take the
+        columnar path that avoids creating one object per price. Other numbers, such as
+        NumPy scalars, Fraction or bool, give the same results through ``scenarios`` at
+        its cost or more; convert them with ``float`` first.
+
+        Contribution is (price - unit cost) × projected units in one period.
+        The projection is associational and cannot identify a pricing intervention's
+        effect. When ``model_name`` is ``"mean"``, the selected model has no price
+        response, so projected units are the same at every price. That does not show
+        demand is insensitive to price.
+        """
+        if not isfinite(unit_cost) or unit_cost < 0:
+            raise ValueError("unit_cost must be nonnegative and finite")
+        if type(prices) is not list and type(prices) is not tuple:
+            raise ValueError("prices must be a list or tuple")
+        prices = tuple(prices)
+        if not prices:
+            return ScenarioBatch((), (), ())
+
+        # Columnar path for exact floats and ints. Any anomaly replays the scalar
+        # reference, which raises the reference error for the first failing price.
+        # NaN can pass the min/max bounds check, but then makes a projection non-finite.
+        if (
+            id(type(unit_cost)) in _BATCH_TYPE_IDS
+            and set(map(id, map(type, prices))) <= _BATCH_TYPE_IDS
+            and self.min_fitted_price <= min(prices)
+            and max(prices) <= self.max_fitted_price
+        ):
+            try:
+                units = self._model.predict_many(prices)
+                if units is not None:
+                    contribution = [
+                        (price - unit_cost) * projected
+                        for price, projected in zip(prices, units, strict=True)
+                    ]
+                    if all(map(isfinite, contribution)):
+                        return ScenarioBatch(prices, tuple(units), tuple(contribution))
+            except ArithmeticError:
+                pass
+
+        scenarios = self.scenarios(prices, unit_cost=unit_cost)
+        return ScenarioBatch(
+            tuple(s.price for s in scenarios),
+            tuple(s.projected_units for s in scenarios),
+            tuple(s.projected_contribution for s in scenarios),
+        )
 
 
 def fit_demand(
