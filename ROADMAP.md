@@ -238,8 +238,38 @@ error.
   seeds.
 - **Close in the well-specified linear case:** in `linear-randomized`, response error was
   1.10 against 1.05, with each method lower in 10 of 20 seeds.
-- **Next:** a Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods is
-  proposed as a follow-up, before or alongside A4.
+- **Next:** a Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods.
+  It is implemented as A3b; see the next section.
+
+### Findings from the Poisson pseudo-maximum-likelihood baseline
+
+Local run on 2026-12-13 at commit 670f6b0 with a clean tree, 20 seeds. Synthetic data
+only. CPython 3.12.2 and 3.14.6 on macOS arm64 gave identical runs. Reproduce with
+`uv run --locked python -m benchmarks.run --seeds 20`. The figures are medians. Each
+paired count gives the number of seeds in which `ppml` or AutoPricing had the lower
+error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
+
+- **Unfavorable to AutoPricing:**
+  - `constant-elasticity-randomized`: response error was 0.845 for `ppml`, 1.35 for
+    log-log OLS and 19.1 for AutoPricing, with `ppml` lower in 20 of 20 seeds. Both
+    baselines had zero grid regret. The median `ppml` elasticity was −2.53 against the
+    true −2.5, and −2.55 for log-log OLS.
+  - `constant-training-price`: response error was 1.01 against 2.41, with `ppml` lower in
+    18 of 20 seeds. The protocol difference noted for log-log OLS applies here too.
+  - `linear-randomized`: response error was 0.898 for `ppml`, 1.10 for AutoPricing and
+    1.05 for log-log OLS, with `ppml` lower in 12 of 20 seeds. Grid regret favored
+    AutoPricing, 2.49 against 5.21, lower in 12 seeds against 6, with 2 ties.
+- **Unfavorable to the baseline:** in `intermittent-randomized`, `ppml` kept a median of
+  31.5 zero-unit periods. That cut response error from 0.541 for log-log OLS to 0.157,
+  close to AutoPricing's 0.145, which was lower in 13 of 20 seeds. Its elasticity of
+  −0.97 is more elastic than log-log OLS's −0.52, but the true curve is linear, with
+  an arc elasticity of −1.51 between prices 4 and 10. Relative regret stayed high: 0.385
+  for `ppml` and 0.400 for log-log OLS, against 0.051 for AutoPricing, which had lower
+  grid regret in 13 seeds against 1, with 6 ties. Keeping zeros fixed the prediction error
+  but not the misspecified curve that drives the pricing decision.
+- **Wrong sign under confounding:** in `linear-confounded`, the `ppml` elasticity was
+  +1.27, like log-log OLS. Response error was 5.83 against 5.74 for AutoPricing, which
+  was lower in 11 of 20 seeds, and all methods chose the same grid price in every seed.
 
 ### Track A · Scientific benchmarking
 
@@ -247,7 +277,8 @@ error.
 | --- | --- | --- | --- |
 | A1 Benchmark strategy, synthetic ground-truth suite and result schema | P1 | — | Done in [PR #6](https://github.com/sciprice/autopricing/pull/6) |
 | A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Proposed |
-| A3 Independent baselines through a method interface | P1 | A1 | In review in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
+| A3 Independent baselines through a method interface | P1 | A1 | Done in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
+| A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | In review in [PR #13](https://github.com/sciprice/autopricing/pull/13) |
 | A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Proposed |
 | A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
 | A6 Published benchmark page with traceable results | P2 | A1 | Proposed |
@@ -267,6 +298,10 @@ error.
   AutoPricing results are reported. **Decision:** Approve any new development
   dependencies, such as NumPy or statsmodels. Approved by SciPrice on 2026-12-13: no new
   development dependencies, because the baseline uses the standard library.
+- **A3b acceptance.** The baseline keeps zero-unit periods, declines to fit exactly
+  when the estimates do not exist, and matches hand calculations and high-precision
+  references. Results are reported against AutoPricing and log-log OLS, including
+  unfavorable ones.
 - **A4 acceptance.** Results report selection stability across origins. Validation
   sizes are fixed before observing outcomes.
 - **A5 acceptance.** Download script pins a SHA-256 and documents cleaning, returns and

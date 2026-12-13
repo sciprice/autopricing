@@ -53,6 +53,7 @@ stay positive, which keeps the ground truth equal to E[units | do(price)].
 | --- | --- | --- | --- | --- |
 | `autopricing` | System under test | Mean or linear OLS of units on price, selected on validation MAE and refitted on the history | Kept | Abstains |
 | `log-log-ols` | Baseline | OLS of log units on log price over the history, with Duan's smearing retransformation | Dropped and counted | Predicts |
+| `ppml` | Baseline | Poisson pseudo-maximum likelihood of units on log price over the history | Kept | Predicts |
 
 AutoPricing is fitted through its public API. `fit_demand` always reserves a final test
 block, so the harness appends one zero-unit period after the history and reserves that.
@@ -63,7 +64,17 @@ periods cannot enter the logarithm. They are dropped, so the fit describes deman
 a sale and overstates expected units when zeros are frequent. The method needs
 log-scale errors independent of price. Under Poisson counts that fails, and log-log OLS
 is then inconsistent for the elasticity even without zeros (Santos Silva and Tenreyro,
-2006). A Poisson pseudo-maximum-likelihood baseline that keeps zeros is proposed next.
+2006).
+
+`ppml` fits the same constant-elasticity curve by Poisson pseudo-maximum likelihood and
+keeps zero-unit periods. It needs only the expected units to follow A × price^b; units
+need not be Poisson (Gourieroux, Monfort and Trognon, 1984). Estimates exist when positive
+units occur at two or more prices, or at one price with zero-unit periods both below and
+above it; otherwise the likelihood keeps rising as the elasticity diverges, and the method
+declines to fit (Santos Silva and Tenreyro, 2010). It is solved by Newton's method with
+step halving, after dividing units by their maximum so that any scale of units fits.
+Floating point limits its precision when units span many orders of magnitude or prices
+barely vary.
 
 Both methods fit price alone. Their projections are associational, and neither
 identifies the price response when prices respond to demand, as in `linear-confounded`.
@@ -169,7 +180,7 @@ benchmark executes. Those timings are not evidence of performance.
 | Area | Status |
 | --- | --- |
 | Synthetic demand, causal and robustness scenarios | Implemented for the current baselines |
-| Independent baselines | Log-log OLS implemented with the standard library. Poisson pseudo-maximum likelihood proposed. No results are published |
+| Independent baselines | Log-log OLS and Poisson pseudo-maximum likelihood implemented with the standard library. No results are published |
 | Real-world datasets | Under review for licensing and suitability |
 | Elasticity and optimization benchmarks | Waiting for the corresponding AutoPricing functionality |
 | Computational performance | Local pyperf suite implemented. No results are published yet |

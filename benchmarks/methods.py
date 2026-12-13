@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import timedelta
-from math import exp, isfinite, log
+from math import exp, fsum, isfinite, log
 from statistics import StatisticsError, fmean, linear_regression
 from typing import Literal, Protocol
 
@@ -237,5 +237,185 @@ class LogLogOLS:
         return fitted
 
 
+# --- Poisson pseudo-maximum likelihood ------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class PoissonPMLFit:
+    log_intercept: float
+    elasticity: float
+    iterations: int
+    fitted_periods: int
+    zero_periods: int
+
+    def predict(self, prices: tuple[float, ...]) -> tuple[float | None, ...]:
+        return tuple(self._predict(price) for price in prices)
+
+    def _predict(self, price: float) -> float | None:
+        try:
+            units = exp(self.log_intercept + self.elasticity * log(price))
+        except (OverflowError, ValueError):
+            return None
+        return units if isfinite(units) else None
+
+    def details(self) -> Details:
+        return {
+            "log_intercept": self.log_intercept,
+            "elasticity": self.elasticity,
+            "iterations": self.iterations,
+            "fitted_periods": self.fitted_periods,
+            "zero_periods": self.zero_periods,
+        }
+
+
+def _poisson_log_likelihood(alpha: float, beta: float, x: list[float], y: list[float]) -> float:
+    """Poisson log-likelihood without the terms that do not depend on the parameters."""
+    try:
+        return fsum(
+            yi * (alpha + beta * xi) - exp(alpha + beta * xi) for xi, yi in zip(x, y, strict=True)
+        )
+    except OverflowError:
+        return -float("inf")
+
+
+class PoissonPML:
+    """Constant-elasticity demand fitted by Poisson pseudo-maximum likelihood.
+
+    Solves sum (units - mu) = 0 and sum (units - mu) log price = 0 with
+    mu = exp(a + b log price), keeping zero-unit periods. The estimator is consistent
+    for the elasticity whenever the expected units follow A times price to the power
+    b, whatever the distribution of units, including many zeros.
+    """
+
+    MAX_ITERATIONS = 100
+    # Full Newton steps below this tolerance, relative to the parameters, end the search.
+    TOLERANCE = 1e-10
+    # On ill-conditioned histories rounding keeps the steps above TOLERANCE. The search
+    # also ends once steps below STALL stop shrinking and the likelihood gain they
+    # promise is below NOISE relative to its magnitude: no further digit can be gained.
+    STALL = 1e-5
+    NOISE = 1e-13
+
+    info = MethodInfo(
+        name="ppml",
+        kind="baseline",
+        estimator=(
+            "Poisson pseudo-maximum likelihood of units on log price over the whole "
+            "history (Newton's method with step halving)"
+        ),
+        zero_handling="Zero-unit periods are kept",
+        extrapolation="Predicts at any positive price",
+        identification=(
+            "Price is independent of unobserved demand shifters",
+            "Expected units follow A times price to the power b (constant elasticity)",
+            "One stationary demand curve over history and test",
+            "Observed units equal demand, with no stockouts or censoring",
+        ),
+        references=(
+            "Gourieroux, Monfort and Trognon (1984), Econometrica 52(3):701-720",
+            "Santos Silva and Tenreyro (2006), Review of Economics and Statistics 88(4):641-658",
+            "Santos Silva and Tenreyro (2010), Economics Letters 107(2):310-312",
+        ),
+    )
+
+    def fit(self, history: tuple[Observation, ...], *, validation_size: int) -> PoissonPMLFit:
+        _check_ppml_existence(history)
+
+        # Center log prices and divide units by their maximum, so sums neither overflow
+        # nor underflow whatever the scale of units. The estimates are equivariant, so
+        # the scaling is undone exactly on the log scale at the end.
+        log_prices = [log(row.price) for row in history]
+        center = fsum(log_prices) / len(log_prices)
+        x = [value - center for value in log_prices]
+        unit_scale = float(max(row.units for row in history))
+        y = [float(row.units) / unit_scale for row in history]
+        total = fsum(y)
+
+        alpha, beta = log(total / len(y)), 0.0
+        current = _poisson_log_likelihood(alpha, beta, x, y)
+        previous_size = float("inf")
+        for iteration in range(1, self.MAX_ITERATIONS + 1):  # noqa: B007 - reported below
+            mu = [exp(alpha + beta * xi) for xi in x]
+            gradient = (
+                fsum(yi - mi for yi, mi in zip(y, mu, strict=True)),
+                fsum((yi - mi) * xi for xi, yi, mi in zip(x, y, mu, strict=True)),
+            )
+            h00 = fsum(mu)
+            h01 = fsum(mi * xi for xi, mi in zip(x, mu, strict=True))
+            h11 = fsum(mi * xi * xi for xi, mi in zip(x, mu, strict=True))
+            determinant = h00 * h11 - h01 * h01
+            if not (isfinite(determinant) and determinant > 0):
+                raise MethodRejected("the Poisson information matrix is singular")
+            step_alpha = (h11 * gradient[0] - h01 * gradient[1]) / determinant
+            step_beta = (h00 * gradient[1] - h01 * gradient[0]) / determinant
+            # Convergence is judged on the full Newton step, before any damping, so a
+            # step shortened by the line search cannot pass for convergence.
+            size = max(abs(step_alpha), abs(step_beta))
+            magnitude = 1 + max(abs(alpha), abs(beta))
+            noise = self.NOISE * (abs(current) + total)
+            stalled = (
+                size <= self.STALL * magnitude
+                and size > previous_size / 2
+                and gradient[0] * step_alpha + gradient[1] * step_beta <= noise
+            )
+            converged = size <= self.TOLERANCE * magnitude or stalled
+            previous_size = size
+            # Accept a step unless it lowers the likelihood by more than rounding noise;
+            # near the optimum this lets Newton take full steps the likelihood cannot
+            # resolve, while far from it the step halving still guarantees progress.
+            floor = current - noise
+            scale = 1.0
+            for _ in range(60):
+                candidate = _poisson_log_likelihood(
+                    alpha + scale * step_alpha, beta + scale * step_beta, x, y
+                )
+                if candidate >= floor:
+                    break
+                scale /= 2
+            else:
+                raise MethodRejected("Poisson pseudo-likelihood did not improve")
+            alpha, beta = alpha + scale * step_alpha, beta + scale * step_beta
+            current = candidate
+            if converged:
+                break
+        else:
+            raise MethodRejected("Poisson pseudo-likelihood did not converge")
+
+        fitted = PoissonPMLFit(
+            log_intercept=alpha - beta * center + log(unit_scale),
+            elasticity=beta,
+            iterations=iteration,
+            fitted_periods=len(history),
+            zero_periods=len(history) - sum(row.units > 0 for row in history),
+        )
+        prices = [row.price for row in history]
+        if not all(map(isfinite, (fitted.log_intercept, fitted.elasticity))) or None in (
+            fitted.predict((min(prices), max(prices)))
+        ):
+            raise MethodRejected("Poisson predictions overflow inside the history price range")
+        return fitted
+
+
+def _check_ppml_existence(history: tuple[Observation, ...]) -> None:
+    """Reject histories for which the Poisson estimates do not exist.
+
+    With an intercept and log price, the estimates exist exactly when no direction in
+    the parameters keeps raising the likelihood (Santos Silva and Tenreyro, 2010). That
+    needs some positive units, and either positive units at two or more prices or, when
+    all positive units share one price, zero-unit periods both below and above it.
+    """
+    positive_prices = {row.price for row in history if row.units > 0}
+    if not positive_prices:
+        raise MethodRejected("no period has positive units")
+    if len(positive_prices) == 1:
+        (only,) = positive_prices
+        zero_prices = [row.price for row in history if row.units == 0]
+        if not (any(p < only for p in zero_prices) and any(p > only for p in zero_prices)):
+            raise MethodRejected(
+                "positive units were observed at only one price, without zero-unit "
+                "periods on both sides of it"
+            )
+
+
 AUTOPRICING = AutoPricingMethod()
-BASELINES: tuple[Method, ...] = (LogLogOLS(),)
+BASELINES: tuple[Method, ...] = (LogLogOLS(), PoissonPML())
