@@ -203,13 +203,46 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 - `DemandStudy` offers predictions only inside the fitted price range, so RMSE and
   other per-period metrics cannot yet be computed for every test period.
 
+### Findings from the first baseline comparison
+
+Local run on 2026-12-13 at commit f44d224 with a clean tree, CPython 3.14.6 on macOS
+arm64, 20 seeds. Synthetic data only. Reproduce with
+`uv run --locked python -m benchmarks.run --seeds 20`. The figures are medians. Each
+paired count gives the number of seeds in which log-log OLS or AutoPricing had the lower
+error.
+
+- **Unfavorable to AutoPricing:**
+  - `constant-elasticity-randomized`: AutoPricing always selected the linear model.
+    Response error was 19.1 against 1.35 for log-log OLS, which was lower in 20 of 20
+    seeds. Grid regret was 33.2 against 0, with log-log OLS lower in 20 of 20 seeds.
+    Log-log OLS is correctly specified for this curve, and its median elasticity was
+    −2.55 against the true −2.5.
+  - `constant-training-price`: AutoPricing selected the mean in every seed. Response
+    error was 2.41 against 1.10, with log-log OLS lower in 18 of 20 seeds. This is
+    partly a protocol difference: log-log OLS fits the whole history, including the
+    validation periods, where prices vary. AutoPricing covered the whole test block in
+    only 7 of 20 seeds, so 13 test comparisons are unpaired.
+- **Unfavorable to the baseline:**
+  - `intermittent-randomized`: log-log OLS dropped a median of 31.5 zero-unit periods.
+    Its response error was 0.541 against 0.145, with AutoPricing lower in 19 of 20
+    seeds. Its median elasticity of −0.52 is inelastic, which pushes the chosen price to
+    the top of the grid. Relative regret was 0.40 against 0.05.
+- **Both wrong under confounding:** in `linear-confounded`, log-log OLS estimated a
+  positive elasticity of +1.28 (median), the wrong sign. Response errors were 5.74 for
+  AutoPricing and 5.82 for log-log OLS, and both chose the same grid price in all 20
+  seeds.
+- **Close in the well-specified linear case:** in `linear-randomized`, response error was
+  1.10 against 1.05, with each method lower in 10 of 20 seeds.
+- **Next:** a Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods is
+  proposed as a follow-up, before or alongside A4.
+
 ### Track A · Scientific benchmarking
 
 | Task | Priority | Depends on | Status |
 | --- | --- | --- | --- |
 | A1 Benchmark strategy, synthetic ground-truth suite and result schema | P1 | — | Done in [PR #6](https://github.com/sciprice/autopricing/pull/6) |
 | A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Proposed |
-| A3 Independent baselines through a method interface | P1 | A1 | Proposed |
+| A3 Independent baselines through a method interface | P1 | A1 | In review in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
 | A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Proposed |
 | A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
 | A6 Published benchmark page with traceable results | P2 | A1 | Proposed |
@@ -227,7 +260,8 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 - **A3 acceptance.** The harness owns splits and scoring for every method. At least one
   independent baseline (for example a log-log OLS) runs on the same data. Unfavorable
   AutoPricing results are reported. **Decision:** Approve any new development
-  dependencies, such as NumPy or statsmodels.
+  dependencies, such as NumPy or statsmodels. Proposed in PR #11: none, because the
+  baseline uses the standard library.
 - **A4 acceptance.** Results report selection stability across origins. Validation
   sizes are fixed before observing outcomes.
 - **A5 acceptance.** Download script pins a SHA-256 and documents cleaning, returns and
