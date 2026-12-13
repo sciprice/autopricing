@@ -16,6 +16,7 @@ uv run --locked ruff format --check src tests examples benchmarks
 uv run --locked pytest
 uv run --locked python examples/synthetic_demand.py
 uv run --locked python -m benchmarks.run --seeds 5
+uv run --locked python -m benchmarks.performance --sizes smoke --debug-single-value
 uv run --locked --group docs mkdocs build --strict
 uv build
 uv run --locked twine check --strict dist/*

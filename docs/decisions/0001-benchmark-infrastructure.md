@@ -1,6 +1,6 @@
 # 0001 · Benchmark infrastructure
 
-- **Status:** Proposed for maintainer review
+- **Status:** Accepted. Merged in [PR #6](https://github.com/sciprice/autopricing/pull/6)
 - **Date:** 2026-12-13
 - **Scope:** Scientific and computational benchmarks for AutoPricing
 

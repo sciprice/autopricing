@@ -79,6 +79,36 @@ The JSON output follows
 and records the commit, whether the working tree had local changes, the Python version
 and platform, seeds and configuration. The CSV output has one row per scenario and seed.
 
+## Computational performance
+
+The performance suite uses [pyperf](https://pyperf.readthedocs.io/). pyperf runs each
+benchmark in 20 worker processes by default, discards a warmup value in each, and
+stores every timed value with the Python build, CPU and system metadata. The suite
+times three operations on seeded `linear-randomized` data:
+
+| Benchmark | Sizes | What is timed |
+| --- | --- | --- |
+| `observations/<periods>` | 112, 1,000, 10,000 and 100,000 periods | Validating raw tuples into `Observation` objects |
+| `fit_demand/<periods>` | 112, 1,000, 10,000 and 100,000 periods | Splitting, fitting both baselines, selecting and refitting, with 14 validation and 14 test periods |
+| `scenarios/<candidates>` | 21, 1,000 and 100,000 prices | Projecting contribution for evenly spaced prices, from a study fitted on 1,000 periods |
+
+Data generation and fitting the shared study happen before timing. Each worker runs
+in a single thread. Result files replace pyperf's hostname and interpreter path with
+`not recorded` so they can be shared.
+
+```sh
+uv run --locked python -m benchmarks.performance -o benchmark-results/performance.json
+uv run --locked python -m pyperf stats benchmark-results/performance.json
+uv run --locked python -m pyperf compare_to before.json after.json --table
+uv run --locked python -m pyperf command -- python -c "import autopricing"
+```
+
+The last command measures import time, which is the main cold-start cost. Report
+medians with dispersion, the hardware and Python build, and whether the machine was
+otherwise idle. Compare results only from the same machine and Python build. Tests
+and CI run the suite with `--sizes smoke --debug-single-value`, which checks that every
+benchmark executes. Those timings are not evidence of performance.
+
 ## Status and roadmap
 
 | Area | Status |
@@ -86,7 +116,7 @@ and platform, seeds and configuration. The CSV output has one row per scenario a
 | Synthetic demand, causal and robustness scenarios | Implemented for the current baselines |
 | Real-world datasets | Under review for licensing and suitability |
 | Elasticity and optimization benchmarks | Waiting for the corresponding AutoPricing functionality |
-| Computational performance | Planned. Timing results will come from repeated runs on recorded hardware, not single CI measurements |
+| Computational performance | Local pyperf suite implemented. No results are published yet |
 | Python and Rust comparisons | Planned only if profiling identifies a justified native kernel |
 
 The [tooling decision](decisions/0001-benchmark-infrastructure.md) explains the choice

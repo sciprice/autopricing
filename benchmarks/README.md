@@ -7,6 +7,7 @@ described in [docs/benchmarks.md](../docs/benchmarks.md), and the tooling decisi
 ```sh
 uv run --locked python -m benchmarks.run --list
 uv run --locked python -m benchmarks.run --seeds 20 --output benchmark-results/synthetic.json
+uv run --locked python -m benchmarks.performance -o benchmark-results/performance.json
 uv run --locked pytest benchmarks/tests
 ```
 
@@ -15,8 +16,10 @@ uv run --locked pytest benchmarks/tests
 | `synthetic.py` | Seeded data-generating processes with known expected units |
 | `evaluate.py` | Harness integrity checks, metrics and summaries |
 | `run.py` | Command line, environment capture, JSON and CSV output |
+| `workloads.py` | Computational workloads with untimed, cached setup |
+| `performance.py` | pyperf suite over the workloads |
 | `schemas/result.schema.json` | Result format, version 1 |
-| `tests/` | Reproducibility, ground-truth and harness tests |
+| `tests/` | Reproducibility, ground-truth, harness and workload tests |
 
 Results contain synthetic data only. Do not commit generated results. Add a scenario
 by defining its demand, price rule, expected behavior and a test of that behavior.
