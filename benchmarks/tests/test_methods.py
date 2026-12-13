@@ -7,7 +7,7 @@ import pytest
 
 from autopricing import Observation, fit_demand
 from benchmarks.evaluate import price_grid
-from benchmarks.methods import AUTOPRICING, BASELINES, LogLogOLS, MethodRejected
+from benchmarks.methods import AUTOPRICING, BASELINES, LogLogOLS, MethodRejected, PoissonPML
 from benchmarks.synthetic import SCENARIOS
 
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -127,3 +127,69 @@ def test_autopricing_adapter_reports_rejection():
     rows = history([10, 10, 10, 10], [5, 6, 7, 8])
     with pytest.raises(MethodRejected, match="at least two training periods"):
         AUTOPRICING.fit(rows, validation_size=3)
+
+
+def fit_ppml(prices, units):
+    return PoissonPML().fit(history(prices, units), validation_size=1)
+
+
+def test_ppml_reproduces_group_means_with_two_prices():
+    # With two distinct prices the model is saturated, so the Poisson estimates
+    # reproduce each price's mean exactly, zeros included: 1.0 at p=1 and 0.5 at p=e.
+    fitted = fit_ppml([1, 1, e, e], [0, 2, 0, 1])
+
+    assert fitted.elasticity == pytest.approx(-log(2), rel=1e-12)
+    assert fitted.log_intercept == pytest.approx(0, abs=1e-12)
+    assert fitted.predict((1.0, e)) == pytest.approx((1.0, 0.5), rel=1e-12)
+    assert (fitted.fitted_periods, fitted.zero_periods) == (4, 2)
+    # Log-log OLS drops the zeros and overstates the same group means twofold.
+    assert fit_log_log([1, 1, e, e], [0, 2, 0, 1]).predict((1.0,)) == pytest.approx((2.0,))
+
+
+def test_ppml_recovers_noiseless_constant_elasticity():
+    prices = [5.0 + 0.5 * index for index in range(21)]
+
+    def truth(price):
+        return 40 * (price / 10) ** -2.5
+
+    fitted = fit_ppml(prices, [truth(price) for price in prices])
+
+    assert fitted.elasticity == pytest.approx(-2.5, rel=1e-10)
+    for price in (4.0, 5.0, 10.0, 15.0, 16.0):
+        assert fitted.predict((price,))[0] == pytest.approx(truth(price), rel=1e-10)
+
+
+def test_ppml_is_invariant_to_the_scale_of_units():
+    prices, units = [8, 9, 10, 11, 12, 9.5], [30, 0, 21, 19, 15, 0]
+    base = fit_ppml(prices, units)
+    scaled = fit_ppml(prices, [1000 * u for u in units])
+
+    assert scaled.elasticity == pytest.approx(base.elasticity, rel=1e-10)
+    assert scaled.log_intercept == pytest.approx(base.log_intercept + log(1000), rel=1e-10)
+
+
+def test_ppml_satisfies_its_score_equations():
+    prices = [4 + (index % 7) for index in range(40)]
+    units = [(index * 7919) % 5 for index in range(40)]
+    fitted = fit_ppml(prices, units)
+    predicted = fitted.predict(tuple(prices))
+    residuals = [u - m for u, m in zip(units, predicted, strict=True)]
+
+    assert sum(residuals) == pytest.approx(0, abs=1e-9)
+    assert sum(r * log(p) for r, p in zip(residuals, prices, strict=True)) == pytest.approx(
+        0, abs=1e-9
+    )
+    assert fit_ppml(prices, units) == fitted
+
+
+@pytest.mark.parametrize(
+    ("prices", "units", "message"),
+    [
+        ([8, 9, 10], [0, 0, 0], "no period has positive units"),
+        ([8, 9, 9, 10], [0, 4, 5, 0], "only one price"),
+        ([8, 8, 8], [1, 2, 3], "only one price"),
+    ],
+)
+def test_ppml_rejects_histories_without_an_estimate(prices, units, message):
+    with pytest.raises(MethodRejected, match=message):
+        fit_ppml(prices, units)

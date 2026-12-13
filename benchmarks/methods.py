@@ -271,7 +271,9 @@ class PoissonPMLFit:
 def _poisson_log_likelihood(alpha: float, beta: float, x: list[float], y: list[float]) -> float:
     """Poisson log-likelihood without the terms that do not depend on the parameters."""
     try:
-        return fsum(yi * (alpha + beta * xi) - exp(alpha + beta * xi) for xi, yi in zip(x, y, strict=True))
+        return fsum(
+            yi * (alpha + beta * xi) - exp(alpha + beta * xi) for xi, yi in zip(x, y, strict=True)
+        )
     except OverflowError:
         return -float("inf")
 

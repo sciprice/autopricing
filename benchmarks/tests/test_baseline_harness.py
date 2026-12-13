@@ -305,6 +305,7 @@ def test_command_line_records_methods(tmp_path, capsys):
     assert [m["name"] for m in result["configuration"]["methods"]] == [
         "autopricing",
         "log-log-ols",
+        "ppml",
     ]
     with table.open(newline="") as handle:
         header = next(csv.reader(handle))
@@ -377,15 +378,19 @@ def test_comparison_counts_go_the_right_way():
 
 def test_comparisons_match_the_per_run_metrics():
     result = evaluate_scenario(scenario_by_id("constant-elasticity-randomized"), list(range(6)))
-    [response] = [c for c in result["summary"]["comparisons"] if c["metric"] == "response_mae"]
-    pairs = [
-        (
-            run["methods"]["autopricing"]["metrics"]["response_mae"],
-            run["methods"]["log-log-ols"]["metrics"]["response_mae"],
-        )
-        for run in result["runs"]
-    ]
-    assert response["baseline_lower"] == sum(theirs < ours for ours, theirs in pairs) == 6
+    response = [c for c in result["summary"]["comparisons"] if c["metric"] == "response_mae"]
+
+    assert [c["baseline"] for c in response] == ["log-log-ols", "ppml"]
+    for comparison in response:
+        pairs = [
+            (
+                run["methods"]["autopricing"]["metrics"]["response_mae"],
+                run["methods"][comparison["baseline"]]["metrics"]["response_mae"],
+            )
+            for run in result["runs"]
+        ]
+        # Both baselines are correctly specified for this curve; AutoPricing is not.
+        assert comparison["baseline_lower"] == sum(b < a for a, b in pairs) == 6
 
 
 def test_rejection_must_not_depend_on_the_test_block(monkeypatch):
