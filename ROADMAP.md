@@ -8,7 +8,7 @@ controls, P1 covers verification and participation, and P2 covers later operatio
 The headings below are proposed issue titles. Open an issue when coordination or a
 decision needs a durable discussion. Link existing work instead of creating duplicates.
 
-### Audit of main at 55741a4 · 2026-12-13
+### Audit of main at a5e299b · 2026-12-13
 
 - [PR #1](https://github.com/sciprice/autopricing/pull/1) established the
   dependency-free Python API, Hatchling builds, uv lock, tests, MkDocs, issue forms,
@@ -60,8 +60,8 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 
 - **Objective and gap.** Weekly uv and Actions schedules each cap open version PRs
   at five. Only uv restricts grouping to minor and patch versions.
-  [PR #3](https://github.com/sciprice/autopricing/pull/3) combines multiple major
-  upgrades. [PR #4](https://github.com/sciprice/autopricing/pull/4) isolates Twine 7.
+  [PR #3](https://github.com/sciprice/autopricing/pull/3) combined multiple major
+  upgrades. [PR #4](https://github.com/sciprice/autopricing/pull/4) isolated Twine 7. Both merged during the audit.
 - **Scope and dependencies.** Limit the Actions group to minor and patch updates.
   Review release notes, upstream SHAs, permissions, direct and transitive changes,
   license changes and lock diffs. Triage alerts privately by exposure and severity,
@@ -70,7 +70,7 @@ decision needs a durable discussion. Link existing work instead of creating dupl
   off and maintainers have a repeatable review procedure.
 - **Tests.** Validate the config on GitHub's next scheduled run, check uv lock
   consistency, test all supported interpreters and run packaging and workflow checks.
-- **Decision.** Founder decides how to handle the existing grouped PR before merging it.
+- **Decision.** Confirm separate major reviews for future Actions updates.
 
 ### P0 · Add dependency review to pull requests
 

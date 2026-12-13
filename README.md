@@ -30,6 +30,6 @@ outputs, and validate the effect of any actual price change separately.
 
 ## Project participation
 
-Read the [contribution guide](CONTRIBUTING.md), [governance](GOVERNANCE.md),
+See the [hardening roadmap](ROADMAP.md) and read the [contribution guide](CONTRIBUTING.md), [governance](GOVERNANCE.md),
 [community standards](CODE_OF_CONDUCT.md), and [security policy](SECURITY.md).
 The project license is pending SciPrice review.
