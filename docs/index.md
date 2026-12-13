@@ -10,5 +10,6 @@ the range used for fitting.
 
 - [Run the synthetic example](quickstart.md)
 - [Read the evaluation protocol](methodology.md)
+- [Review the benchmark protocol](benchmarks.md)
 - [Explore the code organization](architecture.md)
 - [Contribute to AutoPricing](https://github.com/sciprice/autopricing/blob/main/CONTRIBUTING.md)

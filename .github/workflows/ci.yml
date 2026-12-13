@@ -50,8 +50,8 @@ jobs:
           version: "0.11.16"
           enable-cache: false
       - run: uv sync --locked --group docs --python 3.13
-      - run: uv run --locked ruff check src tests examples
-      - run: uv run --locked ruff format --check src tests examples
+      - run: uv run --locked ruff check src tests examples benchmarks
+      - run: uv run --locked ruff format --check src tests examples benchmarks
       - run: uv run --locked --group docs mkdocs build --strict
       - run: uv build --python 3.13
       - run: uv run --locked twine check --strict dist/*

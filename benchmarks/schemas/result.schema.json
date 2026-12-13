@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sciprice/autopricing/blob/main/benchmarks/schemas/result.schema.json",
+  "title": "SciPrice benchmark result",
+  "description": "One execution of a SciPrice scientific benchmark suite. Version 1 covers synthetic demand scenarios evaluated through the public AutoPricing API.",
+  "type": "object",
+  "required": ["schema_version", "suite", "kind", "created_at", "environment", "configuration", "scenarios"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1" },
+    "suite": { "type": "string" },
+    "kind": { "enum": ["scientific"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "environment": {
+      "type": "object",
+      "required": [
+        "git_commit",
+        "git_dirty",
+        "autopricing_version",
+        "python_version",
+        "python_implementation",
+        "platform",
+        "machine",
+        "cpu_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "git_commit": { "type": ["string", "null"] },
+        "git_dirty": { "type": ["boolean", "null"] },
+        "autopricing_version": { "type": ["string", "null"] },
+        "python_version": { "type": "string" },
+        "python_implementation": { "type": "string" },
+        "platform": { "type": "string" },
+        "machine": { "type": "string" },
+        "cpu_count": { "type": ["integer", "null"] }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "required": ["generator_version", "seeds", "price_grid_size", "scenarios"],
+      "additionalProperties": false,
+      "properties": {
+        "generator_version": { "type": "string" },
+        "seeds": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 1 },
+        "price_grid_size": { "type": "integer", "minimum": 2 },
+        "scenarios": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "scenarios": { "type": "array", "items": { "$ref": "#/$defs/scenario" }, "minItems": 1 }
+  },
+  "$defs": {
+    "nullableNumber": { "type": ["number", "null"] },
+    "metrics": {
+      "type": "object",
+      "description": "Units are units per period unless the name ends in wape, relative_error or relative_regret, which are ratios. Null marks an undefined value.",
+      "required": [
+        "test_mae",
+        "mean_benchmark_mae",
+        "oracle_mae",
+        "test_wape",
+        "oracle_wape",
+        "response_mae",
+        "response_relative_error",
+        "grid_regret",
+        "grid_relative_regret"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "test_mae": { "type": "number", "minimum": 0 },
+        "mean_benchmark_mae": { "type": "number", "minimum": 0 },
+        "oracle_mae": { "type": "number", "minimum": 0 },
+        "test_wape": { "$ref": "#/$defs/nullableNumber" },
+        "oracle_wape": { "$ref": "#/$defs/nullableNumber" },
+        "response_mae": { "type": "number", "minimum": 0 },
+        "response_relative_error": { "type": "number", "minimum": 0 },
+        "grid_regret": { "type": "number", "minimum": 0 },
+        "grid_relative_regret": { "$ref": "#/$defs/nullableNumber" }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["seed", "dataset_sha256", "status"],
+      "properties": {
+        "seed": { "type": "integer", "minimum": 0 },
+        "dataset_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "status": { "enum": ["ok", "rejected"] }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": { "const": "ok" },
+            "seed": true,
+            "dataset_sha256": true,
+            "selected_model": { "type": "string" },
+            "test_mae_verified": { "type": "boolean" },
+            "fitted_price_range": {
+              "type": "array",
+              "items": { "type": "number", "exclusiveMinimum": 0 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "chosen_price": { "type": "number" },
+            "best_grid_price": { "type": "number" },
+            "metrics": { "$ref": "#/$defs/metrics" }
+          },
+          "required": [
+            "selected_model",
+            "test_mae_verified",
+            "fitted_price_range",
+            "chosen_price",
+            "best_grid_price",
+            "metrics"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "status": { "const": "rejected" },
+            "seed": true,
+            "dataset_sha256": true,
+            "message": { "type": "string" }
+          },
+          "required": ["message"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "statistic": {
+      "type": "object",
+      "required": ["n"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 0 },
+        "median": { "type": "number" },
+        "q1": { "type": "number" },
+        "q3": { "type": "number" },
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "scenario": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "data",
+        "description",
+        "expectation",
+        "data_generating_process",
+        "summary",
+        "runs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "enum": ["demand", "causal", "robustness"] },
+        "data": { "enum": ["synthetic"] },
+        "description": { "type": "string" },
+        "expectation": { "type": "string" },
+        "data_generating_process": { "type": "object" },
+        "summary": {
+          "type": "object",
+          "required": ["runs", "status", "selected_model", "test_mae_verified", "metrics"],
+          "additionalProperties": false,
+          "properties": {
+            "runs": { "type": "integer", "minimum": 1 },
+            "status": { "type": "object", "additionalProperties": { "type": "integer" } },
+            "selected_model": { "type": "object", "additionalProperties": { "type": "integer" } },
+            "test_mae_verified": { "type": "integer", "minimum": 0 },
+            "metrics": { "type": "object", "additionalProperties": { "$ref": "#/$defs/statistic" } }
+          }
+        },
+        "runs": { "type": "array", "items": { "$ref": "#/$defs/run" }, "minItems": 1 }
+      }
+    }
+  }
+}

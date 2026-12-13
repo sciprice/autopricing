@@ -11,10 +11,11 @@ Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync --locked --group docs
-uv run --locked ruff check src tests examples
-uv run --locked ruff format --check src tests examples
+uv run --locked ruff check src tests examples benchmarks
+uv run --locked ruff format --check src tests examples benchmarks
 uv run --locked pytest
 uv run --locked python examples/synthetic_demand.py
+uv run --locked python -m benchmarks.run --seeds 5
 uv run --locked --group docs mkdocs build --strict
 uv build
 uv run --locked twine check --strict dist/*
