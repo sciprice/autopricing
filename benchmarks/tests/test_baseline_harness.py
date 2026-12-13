@@ -389,7 +389,8 @@ def test_comparisons_match_the_per_run_metrics():
             )
             for run in result["runs"]
         ]
-        # Both baselines are correctly specified for this curve; AutoPricing is not.
+        # PPML is correctly specified for this curve and log-log OLS nearly so, apart from a
+        # small retransformation bias under Poisson counts; the linear AutoPricing model is not.
         assert comparison["baseline_lower"] == sum(b < a for a, b in pairs) == 6
 
 

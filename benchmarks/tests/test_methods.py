@@ -2,6 +2,7 @@ import json
 import re
 from datetime import date, timedelta
 from math import cosh, e, exp, log
+from random import Random
 
 import pytest
 
@@ -159,13 +160,71 @@ def test_ppml_recovers_noiseless_constant_elasticity():
         assert fitted.predict((price,))[0] == pytest.approx(truth(price), rel=1e-10)
 
 
-def test_ppml_is_invariant_to_the_scale_of_units():
+@pytest.mark.parametrize("factor", [1e-300, 1e-162, 1e-3, 1e3, 1e154, 1e300])
+def test_ppml_is_invariant_to_the_scale_of_units(factor):
+    # Poisson estimates are scale-equivariant: multiplying units by a factor shifts the
+    # log intercept by its logarithm and leaves the elasticity unchanged, at any scale.
     prices, units = [8, 9, 10, 11, 12, 9.5], [30, 0, 21, 19, 15, 0]
     base = fit_ppml(prices, units)
-    scaled = fit_ppml(prices, [1000 * u for u in units])
+    scaled = fit_ppml(prices, [factor * u for u in units])
 
-    assert scaled.elasticity == pytest.approx(base.elasticity, rel=1e-10)
-    assert scaled.log_intercept == pytest.approx(base.log_intercept + log(1000), rel=1e-10)
+    assert scaled.elasticity == pytest.approx(base.elasticity, rel=1e-12)
+    assert scaled.log_intercept == pytest.approx(base.log_intercept + log(factor), rel=1e-12)
+
+
+def test_ppml_fits_units_at_the_limits_of_floating_point():
+    # Unscaled sums of these units overflow or underflow.
+    assert fit_ppml([1.0, 2.0], [1e308, 1e308]).elasticity == 0.0
+    tiny = fit_ppml([1.0, 2.0, 3.0, 3.0, 3.0], [5e-324, 5e-324, 0, 0, 0])
+    assert tiny.predict((1.0, 2.0)) == pytest.approx((5e-324, 5e-324), abs=1e-323)
+    # Here the fitted curve exceeds the largest float at a price inside the history.
+    with pytest.raises(MethodRejected, match="overflow inside the history price range"):
+        fit_ppml([1, 0.001, 100], [1e308, 1, 1.7e308])
+
+
+def test_ppml_converges_when_prices_barely_vary():
+    rng = Random(0)
+    prices = [rng.choice([199.99, 200.0, 200.01]) for _ in range(60)]
+    units = [rng.randint(40, 60) for _ in range(60)]
+    fitted = fit_ppml(prices, units)
+    mu = fitted.predict(tuple(prices))
+
+    # Score equations, relative to total units.
+    residuals = [u - m for u, m in zip(units, mu, strict=True)]
+    assert abs(sum(residuals)) / sum(units) < 1e-9
+    assert abs(sum(r * log(p / 200) for r, p in zip(residuals, prices, strict=True))) < 1e-9
+
+
+# References from Newton's method in 60-digit decimal arithmetic. Each case defeats one
+# simpler solver; the tolerance reflects how well floating point pins down the answer.
+@pytest.mark.parametrize(
+    ("prices", "units", "elasticity", "rel"),
+    [
+        # A line search that rejects likelihood losses at rounding level stops about 3e-9
+        # short here, judging convergence on a step it has shortened.
+        (
+            [0.42, 0.32, 0.76, 0.36, 39.72, 1.81, 1.08],
+            [0, 100000, 0, 0, 1, 1000, 5],
+            -16.4999169953610003,
+            1e-13,
+        ),
+        (
+            [50, 1.0001, 50, 1, 1, 1, 1.0001, 1],
+            [3, 1000000, 3, 1000000, 3, 1000000, 0, 3],
+            -3.07334379436154201,
+            1e-12,
+        ),
+        # Nearly separated: judging convergence on the damped step never finishes here.
+        ([1.81, 1.81, 0.32, 0.36], [1e9, 1e3, 1, 0], 12.4954475230439838, 1e-8),
+        # Rounding keeps Newton steps above the tolerance; only the stall rule ends it.
+        ([21.6, 0.74, 0.74, 2.08], [1, 0, 1e11, 0], -22.69258594773573, 1e-6),
+        # A steep ridge where the likelihood gain per step is below rounding noise: the
+        # stall rule must not fire while steps are still large.
+        ([3, 2, 1], [1e16, 0, 1], 88.40364432790608, 1e-9),
+    ],
+)
+def test_ppml_matches_high_precision_references(prices, units, elasticity, rel):
+    assert fit_ppml(prices, units).elasticity == pytest.approx(elasticity, rel=rel)
 
 
 def test_ppml_satisfies_its_score_equations():
@@ -182,14 +241,29 @@ def test_ppml_satisfies_its_score_equations():
     assert fit_ppml(prices, units) == fitted
 
 
+def test_ppml_fits_one_positive_price_with_zeros_on_both_sides():
+    # All positive units share price 9, but zeros at 8 and 10 bound the likelihood: the
+    # profile score u exp(b u) + v exp(b v) = 0, with u = log(8/9) and v = log(10/9),
+    # gives b = log(-u / v) / (v - u).
+    u, v = log(8 / 9), log(10 / 9)
+    fitted = fit_ppml([8, 9, 9, 10], [0, 4, 5, 0])
+
+    assert fitted.elasticity == pytest.approx(log(-u / v) / (v - u), rel=1e-12)
+    # The fitted units still match the total, as the intercept score requires.
+    assert sum(fitted.predict((8.0, 9.0, 9.0, 10.0))) == pytest.approx(9, rel=1e-12)
+
+
 @pytest.mark.parametrize(
     ("prices", "units", "message"),
     [
         ([8, 9, 10], [0, 0, 0], "no period has positive units"),
-        ([8, 9, 9, 10], [0, 4, 5, 0], "only one price"),
         ([8, 8, 8], [1, 2, 3], "only one price"),
+        ([8, 9, 9], [0, 4, 5], "only one price"),
+        ([9, 9, 10], [4, 5, 0], "only one price"),
+        ([8, 9, 9, 9], [0, 4, 5, 0], "only one price"),
     ],
 )
 def test_ppml_rejects_histories_without_an_estimate(prices, units, message):
+    # Zeros only on one side of the single positive price let the elasticity diverge.
     with pytest.raises(MethodRejected, match=message):
         fit_ppml(prices, units)
