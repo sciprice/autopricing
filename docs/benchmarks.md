@@ -77,14 +77,16 @@ Results are synthetic.
 | Predictive | `mean_benchmark_mae` | Error of the mean of the fitting block, recomputed by the harness |
 | Predictive | `oracle_mae` | Error of the true expected units at the offered test prices |
 | Predictive | `test_wape`, `oracle_wape` | Sum of absolute errors divided by test units. Undefined when no units sold |
-| Price response | `response_mae` | Mean absolute difference between projected and true expected units on a grid of 21 prices spanning the fitted range |
+| Price response | `response_mae` | Mean absolute difference between projected and true expected units on a grid of 21 prices spanning the history price range |
 | Price response | `response_relative_error` | `response_mae` divided by the mean true expected units on the grid |
 | Decision | `grid_regret` | True contribution at the best grid price minus true contribution at the grid price with the highest projected contribution |
 | Decision | `grid_relative_regret` | `grid_regret` divided by the best true contribution. Undefined when that is not positive |
 
-The decision metric is the harness's own argmax over `DemandStudy.scenarios`, with ties
-resolved to the lowest price. AutoPricing does not recommend prices. The grid stays
-within the fitted range, so regret does not account for better prices outside it.
+The decision metric is the harness's own argmax of (price − unit cost) × predicted units
+on the grid, with ties resolved to the lowest price, applied identically to every
+method. AutoPricing does not recommend prices. The grid spans the history price range,
+which the harness checks equals AutoPricing's fitted range, so regret does not account
+for better prices outside it.
 
 `oracle_mae` is a reference, not a lower bound. When prices respond to an unobserved
 shock, a model can predict sales better than the interventional truth because price

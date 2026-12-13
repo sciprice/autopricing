@@ -14,6 +14,7 @@ Metric families are kept separate, and there is no combined score:
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from math import isclose, isfinite
 from statistics import fmean, quantiles
@@ -56,6 +57,7 @@ METRIC_FAMILIES = {
     "decision": ("grid_regret", "grid_relative_regret"),
 }
 COMPARED_METRICS = ("test_mae", "response_mae", "grid_regret")
+_METHOD_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
 class HarnessError(RuntimeError):
@@ -78,7 +80,10 @@ def _first_argmax(values: list[float]) -> int:
 
 
 def _is_number(value: object) -> bool:
-    return type(value) in (int, float) and isfinite(value)
+    try:
+        return type(value) in (int, float) and isfinite(value)
+    except OverflowError:  # an int too large for a float
+        return False
 
 
 def _validated(name: str, predictions: object, prices: list[float], low: float, high: float):
@@ -188,6 +193,43 @@ def _check_isolation(official, masked, prices: list[float]) -> None:
         raise HarnessError("AutoPricing projections depend on the test block")
 
 
+def _check_names(baselines: tuple[Method, ...]) -> None:
+    names = [method.info.name for method in baselines]
+    if (
+        len(set(names)) != len(names)
+        or AUTOPRICING.info.name in names
+        or not all(_METHOD_NAME.match(name) for name in names)
+    ):
+        raise HarnessError("baseline names must be unique, lowercase and not 'autopricing'")
+
+
+def _scoring(scenario: Scenario, history, test, grid_size: int) -> dict:
+    """Everything every method is scored against, computed once from the history."""
+    history_prices = [row.price for row in history]
+    history_range = (min(history_prices), max(history_prices))
+    grid = price_grid(*history_range, grid_size)
+    truth = [scenario.expected_units(price) for price in grid]
+    true_contribution = [
+        (price - scenario.unit_cost) * units for price, units in zip(grid, truth, strict=True)
+    ]
+    return {
+        "history_mean": fmean(row.units for row in history),
+        "test": test,
+        "grid": grid,
+        "truth": truth,
+        "true_contribution": true_contribution,
+        "best": _first_argmax(true_contribution),
+        "unit_cost": scenario.unit_cost,
+        "history_range": history_range,
+        "expected_units": scenario.expected_units,
+    }
+
+
+def _valid_split(scenario: Scenario, rows) -> bool:
+    sizes = (scenario.validation_size, scenario.test_size)
+    return all(type(size) is int and size >= 1 for size in sizes) and len(rows) > sizes[1]
+
+
 def evaluate_series(
     scenario: Scenario,
     series: SyntheticSeries,
@@ -195,32 +237,11 @@ def evaluate_series(
     baselines: tuple[Method, ...] = BASELINES,
 ) -> dict:
     """Fit AutoPricing and every baseline on one series and score them identically."""
+    _check_names(baselines)
     rows = series.observations
-    history = rows[: -scenario.test_size]
-    test = rows[-scenario.test_size :]
-    history_prices = [row.price for row in history]
-    history_range = (min(history_prices), max(history_prices))
-    history_mean = fmean(row.units for row in history)
-    grid = price_grid(*history_range, grid_size)
-    truth = [scenario.expected_units(price) for price in grid]
-    true_contribution = [
-        (price - scenario.unit_cost) * units for price, units in zip(grid, truth, strict=True)
-    ]
-    best = _first_argmax(true_contribution)
-    scoring = {
-        "history_mean": history_mean,
-        "test": test,
-        "grid": grid,
-        "truth": truth,
-        "true_contribution": true_contribution,
-        "best": best,
-        "unit_cost": scenario.unit_cost,
-        "history_range": history_range,
-        "expected_units": scenario.expected_units,
-    }
     record: dict = {"seed": series.seed, "dataset_sha256": series.sha256()}
 
-    def baseline_records() -> dict:
+    def baseline_records(history, scoring) -> dict:
         return {
             method.info.name: _fit_and_score(method, history, scenario.validation_size, **scoring)[
                 1
@@ -233,17 +254,25 @@ def evaluate_series(
             rows, validation_size=scenario.validation_size, test_size=scenario.test_size
         )
     except ValueError as error:
-        masked, autopricing = _fit_and_score(
-            AUTOPRICING, history, scenario.validation_size, **scoring
-        )
-        if masked is not None or autopricing["message"] != str(error):
-            raise HarnessError("AutoPricing rejection depends on the test block") from None
-        return {
-            **record,
-            "status": "rejected",
-            "message": str(error),
-            "methods": {"autopricing": autopricing, **baseline_records()},
-        }
+        rejected = {"status": "rejected", "message": str(error)}
+        methods: dict = {"autopricing": rejected}
+        # Without a valid split there is no history to give the methods.
+        if _valid_split(scenario, rows):
+            history, test = rows[: -scenario.test_size], rows[-scenario.test_size :]
+            scoring = _scoring(scenario, history, test, grid_size)
+            masked, autopricing = _fit_and_score(
+                AUTOPRICING, history, scenario.validation_size, **scoring
+            )
+            if masked is not None or autopricing != rejected:
+                raise HarnessError("AutoPricing rejection depends on the test block") from None
+            methods |= baseline_records(history, scoring)
+        return {**record, **rejected, "methods": methods}
+
+    history = rows[: -scenario.test_size]
+    test = rows[-scenario.test_size :]
+    scoring = _scoring(scenario, history, test, grid_size)
+    history_mean, history_range = scoring["history_mean"], scoring["history_range"]
+    grid, best = scoring["grid"], scoring["best"]
 
     if study.first_test_period != test[0].period:
         raise HarnessError("AutoPricing and the harness disagree on the test block")
@@ -295,7 +324,7 @@ def evaluate_series(
         "chosen_price": autopricing["chosen_price"],
         "best_grid_price": grid[best],
         "metrics": metrics,
-        "methods": {"autopricing": autopricing, **baseline_records()},
+        "methods": {"autopricing": autopricing, **baseline_records(history, scoring)},
     }
 
 

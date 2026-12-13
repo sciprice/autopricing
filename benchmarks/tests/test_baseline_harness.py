@@ -1,6 +1,7 @@
 import csv
 import json
 from dataclasses import dataclass, replace
+from datetime import date, timedelta
 from math import inf, nan
 from pathlib import Path
 from statistics import fmean, linear_regression, median
@@ -8,7 +9,7 @@ from statistics import fmean, linear_regression, median
 import jsonschema
 import pytest
 
-from autopricing import fit_demand
+from autopricing import Observation, fit_demand
 from benchmarks import evaluate
 from benchmarks.evaluate import (
     METHOD_METRICS,
@@ -17,7 +18,7 @@ from benchmarks.evaluate import (
     evaluate_scenario,
     evaluate_series,
 )
-from benchmarks.methods import BASELINES, MethodInfo, MethodRejected
+from benchmarks.methods import BASELINES, LogLogOLS, MethodInfo, MethodRejected
 from benchmarks.run import main
 from benchmarks.synthetic import SyntheticSeries, scenario_by_id
 
@@ -214,6 +215,14 @@ def test_coverage_is_reported_and_scored_on_the_covered_periods():
     assert record["metrics"]["covered_oracle_mae"] == pytest.approx(
         fmean(abs(scenario.expected_units(r.price) - r.units) for r in covered), rel=1e-12
     )
+    history_mean = fmean(r.units for r in history)
+    assert record["metrics"]["covered_mean_benchmark_mae"] == pytest.approx(
+        fmean(abs(history_mean - r.units) for r in covered), rel=1e-12
+    )
+    errors = [abs(u - r.units) for u, r in zip(projected, covered, strict=True)]
+    assert record["metrics"]["test_wape"] == pytest.approx(
+        sum(errors) / sum(r.units for r in covered), rel=1e-12
+    )
     assert run["test_mae_verified"] is False
     assert run["methods"]["log-log-ols"]["test_covered"] == 14
 
@@ -225,6 +234,9 @@ def test_comparisons_pair_only_identical_abstentions():
     by_metric = {c["metric"]: c for c in result["summary"]["comparisons"]}
 
     assert partial > 0
+    assert result["summary"]["methods"]["autopricing"]["test_covered"]["full_coverage_runs"] == (
+        10 - partial
+    )
     assert by_metric["test_mae"]["unpaired"] == partial
     assert by_metric["test_mae"]["n"] + partial == 10
     assert by_metric["response_mae"]["unpaired"] == by_metric["grid_regret"]["unpaired"] == 0
@@ -334,3 +346,116 @@ def test_schema_rejects_malformed_method_records(corrupt):
     assert validator.is_valid(run)
     corrupt(method)
     assert not validator.is_valid(run)
+
+
+def method_run(test_mae, response_mae, grid_regret, abstained=(), status="ok"):
+    if status != "ok":
+        return {"status": status, "message": "no"}
+    return {
+        "status": "ok",
+        "abstained_test_periods": list(abstained),
+        "metrics": {"test_mae": test_mae, "response_mae": response_mae, "grid_regret": grid_regret},
+    }
+
+
+def test_comparison_counts_go_the_right_way():
+    runs = [
+        {"methods": {"autopricing": method_run(2, 2, 2), "b": method_run(1, 1, 1)}},
+        {"methods": {"autopricing": method_run(1, 1, 1), "b": method_run(2, 2, 2)}},
+        {"methods": {"autopricing": method_run(1, 1, 0), "b": method_run(1, 1, 1e-12)}},
+        {"methods": {"autopricing": method_run(1, 1, 1), "b": method_run(0, 0, 0, status="x")}},
+        # Equal coverage counts on different periods: test_mae is unpaired.
+        {"methods": {"autopricing": method_run(1, 3, 3, ["d"]), "b": method_run(0, 1, 1, ["e"])}},
+    ]
+    by_metric = {c["metric"]: c for c in evaluate._compare(runs, ["b"])}
+    counts = ("baseline_lower", "autopricing_lower", "tied", "unpaired", "n")
+
+    assert [by_metric["test_mae"][key] for key in counts] == [1, 1, 1, 2, 3]
+    assert [by_metric["response_mae"][key] for key in counts] == [2, 1, 1, 1, 4]
+    assert [by_metric["grid_regret"][key] for key in counts] == [2, 1, 1, 1, 4]
+
+
+def test_comparisons_match_the_per_run_metrics():
+    result = evaluate_scenario(scenario_by_id("constant-elasticity-randomized"), list(range(6)))
+    [response] = [c for c in result["summary"]["comparisons"] if c["metric"] == "response_mae"]
+    pairs = [
+        (
+            run["methods"]["autopricing"]["metrics"]["response_mae"],
+            run["methods"]["log-log-ols"]["metrics"]["response_mae"],
+        )
+        for run in result["runs"]
+    ]
+    assert response["baseline_lower"] == sum(theirs < ours for ours, theirs in pairs) == 6
+
+
+def test_rejection_must_not_depend_on_the_test_block(monkeypatch):
+    def rejecting_fit(rows, **kwargs):
+        raise ValueError("rejected only with the test block")
+
+    monkeypatch.setattr(evaluate, "fit_demand", rejecting_fit)
+    with pytest.raises(HarnessError, match="rejection depends on the test block"):
+        evaluate_run(scenario_by_id("linear-randomized"), 0)
+
+
+def test_isolation_compares_validation_scores(monkeypatch):
+    def misreporting_fit(rows, **kwargs):
+        study = fit_demand(rows, **kwargs)
+        scores = tuple((name, mae + 1) for name, mae in study.validation_mae)
+        return replace(study, validation_mae=scores)
+
+    monkeypatch.setattr(evaluate, "fit_demand", misreporting_fit)
+    with pytest.raises(HarnessError, match="depend on the test block"):
+        evaluate_run(scenario_by_id("linear-randomized"), 0)
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"periods": 14}, "at least two training periods"),
+        ({"periods": 10}, "at least two training periods"),
+        ({"test_size": 0}, "test_size must be a positive integer"),
+        ({"test_size": -1}, "test_size must be a positive integer"),
+        ({"test_size": True}, "test_size must be a positive integer"),
+        ({"test_size": 14.0}, "test_size must be a positive integer"),
+        ({"validation_size": 0}, "validation_size must be a positive integer"),
+    ],
+)
+def test_invalid_splits_are_recorded_as_rejected(changes, message):
+    run = evaluate_run(replace(scenario_by_id("linear-randomized"), **changes), 0)
+
+    assert run["status"] == "rejected"
+    assert message in run["message"]
+    assert run["methods"]["autopricing"] == {"status": "rejected", "message": run["message"]}
+    run_schema = {"$ref": "#/$defs/run", "$defs": SCHEMA["$defs"]}
+    assert jsonschema.Draft202012Validator(run_schema).is_valid(run)
+
+
+@pytest.mark.parametrize(
+    "names",
+    [("autopricing",), ("spy", "spy"), ("Log_Log",)],
+    ids=["reserved", "duplicate", "pattern"],
+)
+def test_invalid_method_names_stop_the_harness(names):
+    baselines = tuple(Spy(name=name) for name in names)
+    with pytest.raises(HarnessError, match="baseline names"):
+        evaluate_run(scenario_by_id("linear-randomized"), 0, baselines=baselines)
+
+
+def test_huge_integer_outputs_are_contract_violations():
+    for fitted in (Fixed(10**400), Fixed(details_value={"x": 10**400})):
+        with pytest.raises(HarnessError, match="spy returned"):
+            evaluate_run(scenario_by_id("linear-randomized"), 0, baselines=(Spy(fitted),))
+
+
+def test_log_log_ols_rejects_fits_that_overflow_inside_the_history_range():
+    start = date(2025, 1, 1)
+    rows = tuple(
+        Observation(
+            start + timedelta(days=i),
+            1.0 if i % 2 == 0 else 2.0,
+            (1e-300 if i % 4 == 0 else 1e300) if i % 2 == 0 else 1e300,
+        )
+        for i in range(36)
+    )
+    with pytest.raises(MethodRejected, match="overflow inside the history price range"):
+        LogLogOLS().fit(rows, validation_size=4)

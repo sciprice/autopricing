@@ -128,6 +128,8 @@ class AutoPricingMethod:
     )
 
     def fit(self, history: tuple[Observation, ...], *, validation_size: int) -> AutoPricingFit:
+        if not history:
+            raise MethodRejected("the history is empty")
         last = history[-1]
         sentinel = Observation(last.period + timedelta(days=1), last.price, 0.0)
         try:
@@ -220,13 +222,19 @@ class LogLogOLS:
             smearing = float("inf")
         if not all(map(isfinite, (elasticity, log_intercept, smearing))):
             raise MethodRejected("log-log estimates are not finite")
-        return LogLogOLSFit(
+        fitted = LogLogOLSFit(
             log_intercept=log_intercept,
             elasticity=elasticity,
             smearing_factor=smearing,
             fitted_periods=len(positive),
             excluded_zero_periods=len(history) - len(positive),
         )
+        # The prediction is monotone in log price, so the history's extreme prices
+        # bound it over the whole range the harness may ask about.
+        prices = [row.price for row in history]
+        if None in fitted.predict((min(prices), max(prices))):
+            raise MethodRejected("log-log predictions overflow inside the history price range")
+        return fitted
 
 
 AUTOPRICING = AutoPricingMethod()
