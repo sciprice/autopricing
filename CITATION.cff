@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use AutoPricing, please cite it as below."
+title: "AutoPricing: Automated Machine Learning for Pricing"
+type: software
+authors:
+  - name: "SciPrice"
+license: Apache-2.0
+repository-code: "https://github.com/sciprice/autopricing"
+url: "https://sciprice.github.io/autopricing/"
+version: "0.1.0.dev0"
+keywords:
+  - pricing
+  - demand forecasting
+  - machine learning

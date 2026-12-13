@@ -32,4 +32,5 @@ outputs, and validate the effect of any actual price change separately.
 
 See the [hardening roadmap](ROADMAP.md) and read the [contribution guide](CONTRIBUTING.md), [governance](GOVERNANCE.md),
 [community standards](CODE_OF_CONDUCT.md), and [security policy](SECURITY.md).
-The project license is pending SciPrice review.
+AutoPricing is licensed under the [Apache License 2.0](LICENSE). To cite it, use
+[CITATION.cff](CITATION.cff).

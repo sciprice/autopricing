@@ -96,6 +96,11 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Tests.** Check official text, validate CITATION.cff, inspect built archives and
   metadata, run Twine and install the wheel in isolation.
 - **Decision.** Founder confirms license, attribution, contribution terms and opening date.
+- **Progress (2026-12-13).** SciPrice chose the Apache License 2.0. The official text,
+  SPDX metadata, license files in both distributions, README, contribution terms and
+  CITATION.cff are proposed in one PR. Authors remain credited as SciPrice. The package
+  has no runtime dependencies and vendors no third-party code, so no NOTICE file is
+  needed yet.
 
 ### P1 · Measure coverage and close meaningful gaps
 
