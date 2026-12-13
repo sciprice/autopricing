@@ -14,9 +14,16 @@ command that produced them.
   process, so the expected units at any offered price are known exactly.
 - **Failure cases are part of the suite.** Scenarios include misspecified demand and
   confounded prices, where a price-only model should not recover the price response.
+- **The harness owns the split and the scoring.** Every method, AutoPricing included,
+  sees only the history block and answers the harness's prediction requests. The harness
+  computes every metric the same way for each method.
+- **Abstention is reported, not hidden.** A method may decline to predict at some test
+  prices. The harness records which periods were covered and scores only those.
 - **The harness checks the library.** It recomputes the mean benchmark and, when every
-  test price lies inside the fitted range, the reported test error. A mismatch stops the
-  run instead of producing a number.
+  test price lies inside the fitted range, the reported test error. It checks that
+  AutoPricing's fitted price range matches the history. It also checks that a fit
+  without the test block equals the official fit, which detects leakage on every run. A
+  mismatch stops the run instead of producing a number.
 - **Benchmarks use the public API only.** They live in `benchmarks/`, outside the
   installed package.
 
@@ -40,6 +47,28 @@ Parameters are recorded in each result under `data_generating_process`. The unob
 shock is uniform with mean zero and unit variance. It is bounded so that Poisson rates
 stay positive, which keeps the ground truth equal to E[units | do(price)].
 
+## Methods
+
+| Method | Kind | Estimator | Zero-unit periods | Outside the history price range |
+| --- | --- | --- | --- | --- |
+| `autopricing` | System under test | Mean or linear OLS of units on price, selected on validation MAE and refitted on the history | Kept | Abstains |
+| `log-log-ols` | Baseline | OLS of log units on log price over the history, with Duan's smearing retransformation | Dropped and counted | Predicts |
+
+AutoPricing is fitted through its public API. `fit_demand` always reserves a final test
+block, so the harness appends one zero-unit period after the history and reserves that.
+Every run checks that this fit equals the official full-series fit.
+
+`log-log-ols` assumes constant elasticity: expected units equal A × price^b. Zero-unit
+periods cannot enter the logarithm. They are dropped, so the fit describes demand given
+a sale and overstates expected units when zeros are frequent. The method needs
+log-scale errors independent of price. Under Poisson counts that fails, and log-log OLS
+is then inconsistent for the elasticity even without zeros (Santos Silva and Tenreyro,
+2006). A Poisson pseudo-maximum-likelihood baseline that keeps zeros is proposed next.
+
+Both methods fit price alone. Their projections are associational, and neither
+identifies the price response when prices respond to demand, as in `linear-confounded`.
+Results are synthetic.
+
 ## Metrics
 
 | Family | Metric | Definition |
@@ -48,22 +77,35 @@ stay positive, which keeps the ground truth equal to E[units | do(price)].
 | Predictive | `mean_benchmark_mae` | Error of the mean of the fitting block, recomputed by the harness |
 | Predictive | `oracle_mae` | Error of the true expected units at the offered test prices |
 | Predictive | `test_wape`, `oracle_wape` | Sum of absolute errors divided by test units. Undefined when no units sold |
-| Price response | `response_mae` | Mean absolute difference between projected and true expected units on a grid of 21 prices spanning the fitted range |
+| Price response | `response_mae` | Mean absolute difference between projected and true expected units on a grid of 21 prices spanning the history price range |
 | Price response | `response_relative_error` | `response_mae` divided by the mean true expected units on the grid |
 | Decision | `grid_regret` | True contribution at the best grid price minus true contribution at the grid price with the highest projected contribution |
 | Decision | `grid_relative_regret` | `grid_regret` divided by the best true contribution. Undefined when that is not positive |
 
-The decision metric is the harness's own argmax over `DemandStudy.scenarios`, with ties
-resolved to the lowest price. AutoPricing does not recommend prices. The grid stays
-within the fitted range, so regret does not account for better prices outside it.
+The decision metric is the harness's own argmax of (price − unit cost) × predicted units
+on the grid, with ties resolved to the lowest price, applied identically to every
+method. AutoPricing does not recommend prices. The grid spans the history price range,
+which the harness checks equals AutoPricing's fitted range, so regret does not account
+for better prices outside it.
 
 `oracle_mae` is a reference, not a lower bound. When prices respond to an unobserved
 shock, a model can predict sales better than the interventional truth because price
 carries information about the shock. This is expected in `linear-confounded` and shows
 why predictive accuracy cannot validate a pricing decision.
 
-Results report the median and quartiles across seeds. RMSE is not reported yet because
-the public API exposes predictions only inside the fitted price range.
+Each run also scores every method with the same definitions, under `methods`:
+`test_mae`, `test_wape`, `covered_mean_benchmark_mae`, `covered_oracle_mae`,
+`response_mae`, `response_relative_error`, `grid_regret` and `grid_relative_regret`.
+Test metrics use only the periods the method predicted. The mean-benchmark and oracle
+references are computed over that same subset. The top-level `test_mae` remains
+AutoPricing's own report.
+
+Each scenario summary counts, for each baseline and for `test_mae`, `response_mae` and
+`grid_regret`, the runs in which each method had the lower error. A `test_mae` pair
+counts only when both methods covered the same periods. Other runs are counted as
+unpaired. These counts are never combined across metrics, families or scenarios.
+
+Results report the median and quartiles across seeds. RMSE remains out of scope.
 
 ## Run the suite
 
@@ -78,6 +120,11 @@ The JSON output follows
 [`benchmarks/schemas/result.schema.json`](https://github.com/sciprice/autopricing/blob/main/benchmarks/schemas/result.schema.json)
 and records the commit, whether the working tree had local changes, the Python version
 and platform, seeds and configuration. The CSV output has one row per scenario and seed.
+
+Version 2 of the format adds `configuration.methods` and a `methods` record per run, plus
+`methods` and `comparisons` in each scenario summary. Every version 1 field keeps its
+meaning and values. The CSV keeps the version 1 columns first and adds columns prefixed
+with each method name.
 
 ## Computational performance
 
@@ -122,6 +169,7 @@ benchmark executes. Those timings are not evidence of performance.
 | Area | Status |
 | --- | --- |
 | Synthetic demand, causal and robustness scenarios | Implemented for the current baselines |
+| Independent baselines | Log-log OLS implemented with the standard library. Poisson pseudo-maximum likelihood proposed. No results are published |
 | Real-world datasets | Under review for licensing and suitability |
 | Elasticity and optimization benchmarks | Waiting for the corresponding AutoPricing functionality |
 | Computational performance | Local pyperf suite implemented. No results are published yet |

@@ -18,10 +18,18 @@ from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-from benchmarks.evaluate import DEFAULT_GRID_SIZE, METRICS, evaluate_scenario
+from benchmarks.evaluate import (
+    DEFAULT_GRID_SIZE,
+    METHOD_METRICS,
+    METRIC_FAMILIES,
+    METRICS,
+    evaluate_scenario,
+)
+from benchmarks.methods import AUTOPRICING, BASELINES
 from benchmarks.synthetic import GENERATOR_VERSION, SCENARIOS, scenario_by_id
 
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
+METHODS = (AUTOPRICING, *BASELINES)
 SUITE = "sciprice-synthetic-demand"
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 
@@ -69,6 +77,7 @@ def run(scenario_ids: list[str] | None, seeds: list[int], grid_size: int) -> dic
             "seeds": seeds,
             "price_grid_size": grid_size,
             "scenarios": [scenario.id for scenario in scenarios],
+            "methods": [method.info.describe() for method in METHODS],
         },
         "scenarios": [evaluate_scenario(s, seeds, grid_size) for s in scenarios],
     }
@@ -86,19 +95,34 @@ def write_csv(result: dict, path: Path) -> None:
         "test_mae_verified",
         *METRICS,
     ]
+    for method in METHODS:
+        prefix = method.info.name
+        columns += [f"{prefix}.{field}" for field in ("status", "test_covered", "chosen_price")]
+        columns += [f"{prefix}.{metric}" for metric in METHOD_METRICS]
+    columns.append("log-log-ols.excluded_zero_periods")
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=columns, extrasaction="ignore")
         writer.writeheader()
         for scenario in result["scenarios"]:
             for run_record in scenario["runs"]:
-                writer.writerow(
-                    {
-                        "scenario": scenario["id"],
-                        "category": scenario["category"],
-                        **run_record,
-                        **run_record.get("metrics", {}),
-                    }
-                )
+                row = {
+                    "scenario": scenario["id"],
+                    "category": scenario["category"],
+                    **run_record,
+                    **run_record.get("metrics", {}),
+                }
+                for name, method in run_record.get("methods", {}).items():
+                    row[f"{name}.status"] = method["status"]
+                    if method["status"] != "ok":
+                        continue
+                    row[f"{name}.test_covered"] = method["test_covered"]
+                    row[f"{name}.chosen_price"] = method["chosen_price"]
+                    for metric, value in method["metrics"].items():
+                        row[f"{name}.{metric}"] = value
+                    for detail in ("excluded_zero_periods",):
+                        if detail in method["details"]:
+                            row[f"{name}.{detail}"] = method["details"][detail]
+                writer.writerow(row)
 
 
 def format_summary(result: dict) -> str:
@@ -114,6 +138,7 @@ def format_summary(result: dict) -> str:
         f"{SUITE} · {len(result['configuration']['seeds'])} seeds · "
         f"commit {result['environment']['git_commit'] or 'unknown'}",
         "Median [first quartile, third quartile] across seeds. Synthetic data.",
+        "Metric families are reported separately; there is no combined score.",
     ]
     for scenario in result["scenarios"]:
         summary = scenario["summary"]
@@ -122,6 +147,30 @@ def format_summary(result: dict) -> str:
         lines.append(f"  status: {summary['status']}  selected: {summary['selected_model']}")
         for name in shown:
             lines.append(f"  {name:<22} {cell(summary['metrics'][name])}")
+        methods = summary["methods"]
+        for family, metrics in METRIC_FAMILIES.items():
+            lines.append(f"  {family} family, by method:")
+            for metric in metrics:
+                for name, method in methods.items():
+                    stats = method["metrics"][metric]
+                    lines.append(f"    {metric:<28} {name:<12} {cell(stats)}")
+        for name, method in methods.items():
+            coverage = method["test_covered"]
+            ok = method["status"].get("ok", 0)
+            lines.append(
+                f"  {name} status {method['status']}; full test coverage in "
+                f"{coverage['full_coverage_runs']} of {ok} fitted runs"
+            )
+            excluded = method["details"].get("excluded_zero_periods")
+            if excluded and excluded["n"]:
+                lines.append(f"    excluded zero-unit periods: {cell(excluded)}")
+        for comparison in summary["comparisons"]:
+            lines.append(
+                f"  {comparison['metric']}: {comparison['baseline']} lower in "
+                f"{comparison['baseline_lower']}, autopricing lower in "
+                f"{comparison['autopricing_lower']}, tied {comparison['tied']}, "
+                f"unpaired {comparison['unpaired']}"
+            )
     return "\n".join(lines)
 
 
@@ -132,12 +181,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--grid-size", type=int, default=DEFAULT_GRID_SIZE)
     parser.add_argument("--output", type=Path, help="write the full JSON result here")
     parser.add_argument("--csv", type=Path, help="write one CSV row per run here")
-    parser.add_argument("--list", action="store_true", help="list scenarios and exit")
+    parser.add_argument("--list", action="store_true", help="list scenarios and methods and exit")
     args = parser.parse_args(argv)
 
     if args.list:
         for scenario in SCENARIOS:
             print(f"{scenario.id:<32} {scenario.category:<11} {scenario.description}")
+        print()
+        for method in METHODS:
+            print(f"{method.info.name:<32} {method.info.kind:<17} {method.info.estimator}")
         return 0
     if args.seeds < 1:
         parser.error("--seeds must be at least 1")

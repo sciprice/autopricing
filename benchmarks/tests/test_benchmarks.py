@@ -153,7 +153,10 @@ def test_schema_accepts_rejected_runs_and_rejects_unknown_fields():
     rejected = {"seed": 0, "dataset_sha256": run["dataset_sha256"], "status": "rejected"}
     validator = jsonschema.Draft202012Validator({"$defs": SCHEMA["$defs"], "$ref": "#/$defs/run"})
 
-    assert validator.is_valid({**rejected, "message": "at least two training periods"})
+    message = "at least two training periods"
+    methods = {"autopricing": {"status": "rejected", "message": message}}
+    assert validator.is_valid({**rejected, "message": message, "methods": methods})
+    assert not validator.is_valid({**rejected, "message": message})
     assert not validator.is_valid(rejected)
     assert not validator.is_valid({**run, "unexpected": 1})
 
