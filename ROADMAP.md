@@ -203,7 +203,7 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 
 | Task | Priority | Depends on | Status |
 | --- | --- | --- | --- |
-| A1 Benchmark strategy, synthetic ground-truth suite and result schema | P1 | — | In review |
+| A1 Benchmark strategy, synthetic ground-truth suite and result schema | P1 | — | Done in [PR #6](https://github.com/sciprice/autopricing/pull/6) |
 | A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Proposed |
 | A3 Independent baselines through a method interface | P1 | A1 | Proposed |
 | A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Proposed |
@@ -235,12 +235,20 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 
 | Task | Priority | Depends on | Status |
 | --- | --- | --- | --- |
-| B1 Python performance baseline with pyperf and CI smoke runs | P1 | — | Proposed |
+| B1 Python performance baseline with pyperf and CI smoke runs | P1 | — | In review |
 | B2 Profiling report and candidate kernel selection | P2 | B1 | Proposed |
 | B3 Batch scenario evaluation API in pure Python | P2 | B2, API review | Proposed |
 | B4 Time-boxed native kernel experiment on a branch | P3 | B2, B3, decision 0002 | Blocked |
 | B5 Parity tests, Rust CI and cross-platform wheels | P3 | Positive B4 result | Blocked |
 
+- **First local baseline (B1, 2026-12-13).** pyperf 2.11, 60 values per benchmark,
+  CPython 3.14.6 on an Apple M4 Pro under macOS, uncommitted tree based on 0bb4659. The
+  machine was not idle (load average about 5). Medians grew linearly with size. Observation
+  validation took 27 µs for 112 rows and 30 ms for 100,000 rows. `fit_demand` took 28 µs
+  and 17 ms for the same sizes. Projecting 21 and 100,000 candidate prices took 5.5 µs
+  and 32 ms. Every operation cost about 170–320 ns per row or candidate. These
+  timings show where per-object Python overhead sits. They do not establish a bottleneck
+  for realistic single-product workloads.
 - **B1 acceptance.** Local suite covers fitting and scenario projection across series
   lengths and candidate counts. Results report median, dispersion, hardware, Python
   build and repetitions. CI only checks that benchmarks run.
