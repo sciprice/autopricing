@@ -1,0 +1,16 @@
+site_name: AutoPricing
+site_description: Automated Machine Learning for Pricing
+site_url: https://sciprice.github.io/autopricing/
+repo_name: SciPrice / AutoPricing
+repo_url: https://github.com/sciprice/autopricing
+edit_uri: edit/main/docs/
+strict: true
+
+theme:
+  name: mkdocs
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Methodology: methodology.md
+  - Architecture: architecture.md

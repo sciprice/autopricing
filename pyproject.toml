@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "autopricing"
+version = "0.1.0.dev0"
+description = "Automated Machine Learning for Pricing"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "SciPrice" }]
+keywords = ["pricing", "demand forecasting", "machine learning"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Repository = "https://github.com/sciprice/autopricing"
+Documentation = "https://sciprice.github.io/autopricing/"
+Issues = "https://github.com/sciprice/autopricing/issues"
+
+[dependency-groups]
+dev = ["pytest>=8.4,<10", "ruff>=0.11,<1", "twine>=6.1,<7"]
+docs = ["mkdocs>=1.6,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/autopricing"]
+# Twine 6.2 validates metadata through 2.4.
+core-metadata-version = "2.4"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/README.md", "/pyproject.toml"]
+core-metadata-version = "2.4"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

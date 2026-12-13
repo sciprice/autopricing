@@ -1,0 +1,31 @@
+# Baseline evaluation and scenario projections
+
+## Chronological protocol
+
+1. Use the earliest block to fit the mean observed units and an ordinary least squares
+   regression of units on price. The linear baseline floors predictions at zero. When
+   training prices are constant, only the mean is fitted.
+2. Score candidates on the next block using mean absolute error (MAE) in observed units.
+   Select the smallest MAE and prefer the mean in a tie.
+3. Refit the selected candidate and the mean benchmark on both earlier blocks. Report
+   their MAE on the final block. Keep the final block out of model selection and refitting.
+
+This protocol uses a single chronological holdout. It measures errors conditional on the
+prices supplied for those periods. If you revise the model or tune decisions after
+reading the test results, evaluate the revision on a new holdout. Rolling-origin
+evaluation is a useful extension when the history and forecast horizon support it.
+See [Hyndman and Athanasopoulos, Time series cross-validation](https://otexts.com/fpp3/tscv.html).
+
+## Interpreting contribution
+
+For each user-supplied price, scenario contribution is
+`(price - unit_cost) × projected_units` for one period. Supply the variable cost per
+additional unit. Taxes, fixed costs, inventory constraints, and interactions with other
+products are outside this calculation.
+
+Scenarios accept prices within the minimum and maximum prices in the refit data.
+The interval can contain prices with sparse or absent observations. Forecast error at
+the observed prices does not establish the effect of changing price. Historical prices
+may respond to demand expectations or coincide with promotions, seasonality, and
+stockouts. Use experimental or other credible identification evidence to estimate the
+effect of an intervention.

@@ -1,0 +1,15 @@
+name: AutoPricing proposal or question
+description: Discuss a use case, method, design, or documentation improvement.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or question
+      description: Describe the intended audience, use case, and desired outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Approach and evidence
+      description: For modeling proposals, describe the baseline, data, evaluation, and assumptions.

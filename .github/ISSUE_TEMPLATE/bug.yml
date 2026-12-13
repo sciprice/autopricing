@@ -1,0 +1,22 @@
+name: AutoPricing bug report
+description: Report a reproducible failure or incorrect result.
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Share a minimal example, preferably with synthetic data, and the command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AutoPricing commit, Python version, and operating system
+    validations:
+      required: true

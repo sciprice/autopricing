@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report an AutoPricing vulnerability privately
+    url: https://github.com/sciprice/autopricing/security/advisories/new
+    about: Send security reports to SciPrice through GitHub private vulnerability reporting.
