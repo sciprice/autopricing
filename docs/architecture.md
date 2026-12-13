@@ -7,9 +7,11 @@ dependencies. The public Python API is exported from `autopricing`.
 | --- | --- |
 | `src/autopricing/demand.py` | Observation validation, baseline fitting, chronological evaluation, and bounded scenario projections |
 | `tests/` | Contract tests for model selection, holdout isolation, scenario bounds, and invalid input |
+| `benchmarks/` | Synthetic ground-truth scenarios, evaluation harness and result schema, outside the installed package |
 | `examples/` | Reproducible workflow on generated data |
 | `docs/` | Usage, evaluation protocol, and architecture |
 | `pyproject.toml` and `uv.lock` | Package metadata and locked development dependencies |
+| `docs/decisions/` | Architecture decision records |
 | `.github/workflows/` | Pull request checks and manual documentation deployment workflow |
 
 New estimators should fit from the training block and score against the same holdout

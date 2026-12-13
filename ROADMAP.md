@@ -163,3 +163,106 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Decision.** Founder separately authorizes any privileged settings, public reporting,
   release environment and actual publication. Under Settings → Actions → General,
   evaluate requiring full SHA pins after checking compatibility with existing workflows.
+
+## Benchmarking, performance and presentation
+
+**Goal.** Make AutoPricing's evidence reproducible and inspectable before adding new
+methods or native code. Three tracks run alongside the hardening work above. Each task
+below is one reviewable pull request unless noted. Status reflects evidence in the
+repository, not intent.
+
+### Audit of main at a7cd25b · 2026-12-13
+
+- The package exposes `Observation`, `Scenario`, `DemandStudy` and `fit_demand` from one
+  stdlib-only module. There is no elasticity estimator, optimizer, batch API, benchmark
+  suite, profiling evidence or native code. A 112-period fit took about 30 µs in one indicative local timing.
+- The documentation site returned HTTP 404 and Pages was not configured. No license
+  file exists yet. Both block public benchmark pages and README license claims.
+- Research notes for tools, datasets and Rust packaging are summarized in
+  [decision 0001](docs/decisions/0001-benchmark-infrastructure.md) and
+  [decision 0002](docs/decisions/0002-native-acceleration-strategy.md).
+
+### Findings from the first synthetic benchmark run
+
+Local run on 2026-12-13 with 20 seeds, uncommitted tree based on a7cd25b. Synthetic
+data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
+
+- In `linear-randomized`, which is well specified for the linear baseline, the 14-period
+  validation block selected the mean in 8 of 20 seeds. Single-holdout selection is
+  noisy at this sample size. Rolling-origin evaluation is the documented extension.
+- In `linear-confounded`, the median test MAE (3.77) was below the interventional
+  oracle (6.01), while the median price-response error rose to 5.74 units per day
+  from 1.10 in the randomized case. Held-out accuracy did not validate the price response.
+- In `constant-training-price`, only the mean was eligible, as designed. Scenario
+  projections stayed flat, but `scenarios` still accepts prices across the
+  validation-widened range without signaling that no price response was estimated.
+- `DemandStudy` offers predictions only inside the fitted price range, so RMSE and
+  other per-period metrics cannot yet be computed for every test period.
+
+### Track A · Scientific benchmarking
+
+| Task | Priority | Depends on | Status |
+| --- | --- | --- | --- |
+| A1 Benchmark strategy, synthetic ground-truth suite and result schema | P1 | — | In review |
+| A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Proposed |
+| A3 Independent baselines through a method interface | P1 | A1 | Proposed |
+| A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Proposed |
+| A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
+| A6 Published benchmark page with traceable results | P2 | A1, Pages publication | Blocked |
+| A7 Elasticity and optimization benchmarks | P3 | Matching functionality | Blocked |
+
+- **A1 acceptance.** Five documented scenarios across demand, causal and robustness
+  categories. Seeded generation with pinned hashes. The harness verifies reported
+  errors, and a schema-validated JSON and CSV output records the environment. Tests
+  pass on Python 3.11–3.14. **Risk:** Scenario design could favor current baselines.
+  Misspecified and confounded scenarios are included to counter this.
+- **A2 acceptance.** `benchmarks/datasets/catalog.yml` records source, terms,
+  redistribution, version, hashes, schema, preparation, tasks, limitations and
+  identification assumptions for each candidate. Restricted data loads only from a
+  user-supplied path. **Risk:** Terms change. Re-verify against the owner's pages.
+- **A3 acceptance.** The harness owns splits and scoring for every method. At least one
+  independent baseline (for example a log-log OLS) runs on the same data. Unfavorable
+  AutoPricing results are reported. **Decision:** Approve any new development
+  dependencies, such as NumPy or statsmodels.
+- **A4 acceptance.** Results report selection stability across origins. Validation
+  sizes are fixed before observing outcomes.
+- **A5 acceptance.** Download script pins a SHA-256 and documents cleaning, returns and
+  cancellations. Results are labeled observational.
+- **A6 acceptance.** Every published number links to the commit, command, environment
+  and raw result. Methodology and status are published while no results exist.
+
+### Track B · Computational performance and Rust
+
+| Task | Priority | Depends on | Status |
+| --- | --- | --- | --- |
+| B1 Python performance baseline with pyperf and CI smoke runs | P1 | — | Proposed |
+| B2 Profiling report and candidate kernel selection | P2 | B1 | Proposed |
+| B3 Batch scenario evaluation API in pure Python | P2 | B2, API review | Proposed |
+| B4 Time-boxed native kernel experiment on a branch | P3 | B2, B3, decision 0002 | Blocked |
+| B5 Parity tests, Rust CI and cross-platform wheels | P3 | Positive B4 result | Blocked |
+
+- **B1 acceptance.** Local suite covers fitting and scenario projection across series
+  lengths and candidate counts. Results report median, dispersion, hardware, Python
+  build and repetitions. CI only checks that benchmarks run.
+- **B2 acceptance.** Profiles of representative small and large workloads name the hot
+  spot, or conclude that none justifies native code.
+- **B3 acceptance.** A batch API evaluates many prices or products in one call, with a
+  pure-Python reference that later native code must match. **Decision:** Public API change.
+- **B4 acceptance.** End-to-end timings include conversion. The speedup threshold is set
+  before measurement. Negative results are documented. **Decision:** Packaging option
+  and any binary publication.
+
+### Track C · Project presentation
+
+| Task | Priority | Depends on | Status |
+| --- | --- | --- | --- |
+| C1 README redesign with an executable, CI-checked quickstart | P1 | — | Proposed |
+| C2 Workflow diagram distinguishing implemented and planned stages | P2 | C1 | Proposed |
+| C3 Extension guide for scenarios, baselines and estimators | P2 | A3 | Proposed |
+| C4 Publish documentation and benchmark methodology | P1 | Pages approval | Blocked |
+
+- **C1 acceptance.** Describes only current behavior. The quickstart runs in CI. Badges
+  are limited to live checks. No unpublished installation commands or performance
+  claims. **Decision:** Existing SciPrice visual identity, if any, before adding assets.
+- **C2 acceptance.** Accessible SVG that works in light and dark themes, with descriptive
+  alternative text. Planned stages are labeled.

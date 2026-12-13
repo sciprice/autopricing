@@ -13,4 +13,8 @@ nav:
   - Home: index.md
   - Quickstart: quickstart.md
   - Methodology: methodology.md
+  - Benchmarks: benchmarks.md
   - Architecture: architecture.md
+  - Decisions:
+      - Benchmark infrastructure: decisions/0001-benchmark-infrastructure.md
+      - Native acceleration strategy: decisions/0002-native-acceleration-strategy.md
