@@ -145,6 +145,10 @@ decision needs a durable discussion. Link existing work instead of creating dupl
   Add only badges backed by live services or tested capabilities.
 - **Tests.** Repeat onboarding from a clean checkout, build strictly, inspect links,
   and confirm PRs cannot publish.
+- **Progress (2026-12-13).** Pages uses GitHub Actions as its source, the github-pages
+  environment allows only main, and a manual run from main published the site, which
+  returned HTTP 200. The workflow now also deploys automatically when documentation,
+  source, package configuration or the workflow itself changes on main.
 - **Decision.** Founder approves publication. If useful, enable Discussions for Q&A,
   Research and Ideas, with a Project moving real work through Backlog, Ready,
   In progress, Review and Done.
@@ -275,7 +279,7 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 | C1 README redesign with an executable, CI-checked quickstart | P1 | — | Proposed |
 | C2 Workflow diagram distinguishing implemented and planned stages | P2 | C1 | Proposed |
 | C3 Extension guide for scenarios, baselines and estimators | P2 | A3 | Proposed |
-| C4 Publish documentation and benchmark methodology | P1 | Pages approval | Blocked |
+| C4 Publish documentation and benchmark methodology | P1 | Pages approval | In review |
 
 - **C1 acceptance.** Describes only current behavior. The quickstart runs in CI. Badges
   are limited to live checks. No unpublished installation commands or performance
