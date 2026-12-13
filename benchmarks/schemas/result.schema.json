@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/sciprice/autopricing/blob/main/benchmarks/schemas/result.schema.json",
   "title": "SciPrice benchmark result",
-  "description": "One execution of a SciPrice scientific benchmark suite. Version 1 covers synthetic demand scenarios evaluated through the public AutoPricing API.",
+  "description": "One execution of a SciPrice scientific benchmark suite. Version 1 covered synthetic demand scenarios evaluated through the public AutoPricing API. Version 2 adds harness-scored independent baselines through a method interface, test coverage and paired comparisons.",
   "type": "object",
   "required": ["schema_version", "suite", "kind", "created_at", "environment", "configuration", "scenarios"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "const": "1" },
+    "schema_version": { "const": "2" },
     "suite": { "type": "string" },
     "kind": { "enum": ["scientific"] },
     "created_at": { "type": "string", "format": "date-time" },
@@ -37,13 +37,14 @@
     },
     "configuration": {
       "type": "object",
-      "required": ["generator_version", "seeds", "price_grid_size", "scenarios"],
+      "required": ["generator_version", "seeds", "price_grid_size", "scenarios", "methods"],
       "additionalProperties": false,
       "properties": {
         "generator_version": { "type": "string" },
         "seeds": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 1 },
         "price_grid_size": { "type": "integer", "minimum": 2 },
-        "scenarios": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        "scenarios": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/methodInfo" }, "minItems": 1 }
       }
     },
     "scenarios": { "type": "array", "items": { "$ref": "#/$defs/scenario" }, "minItems": 1 }
@@ -101,7 +102,15 @@
             },
             "chosen_price": { "type": "number" },
             "best_grid_price": { "type": "number" },
-            "metrics": { "$ref": "#/$defs/metrics" }
+            "metrics": { "$ref": "#/$defs/metrics" },
+            "methods": {
+              "allOf": [
+                { "$ref": "#/$defs/methodRuns" },
+                {
+                  "properties": { "autopricing": { "properties": { "status": { "const": "ok" } } } }
+                }
+              ]
+            }
           },
           "required": [
             "selected_model",
@@ -109,7 +118,8 @@
             "fitted_price_range",
             "chosen_price",
             "best_grid_price",
-            "metrics"
+            "metrics",
+            "methods"
           ],
           "additionalProperties": false
         },
@@ -118,9 +128,19 @@
             "status": { "const": "rejected" },
             "seed": true,
             "dataset_sha256": true,
-            "message": { "type": "string" }
+            "message": { "type": "string" },
+            "methods": {
+              "allOf": [
+                { "$ref": "#/$defs/methodRuns" },
+                {
+                  "properties": {
+                    "autopricing": { "properties": { "status": { "const": "rejected" } } }
+                  }
+                }
+              ]
+            }
           },
-          "required": ["message"],
+          "required": ["message", "methods"],
           "additionalProperties": false
         }
       ]
@@ -160,17 +180,193 @@
         "data_generating_process": { "type": "object" },
         "summary": {
           "type": "object",
-          "required": ["runs", "status", "selected_model", "test_mae_verified", "metrics"],
+          "required": [
+            "runs",
+            "status",
+            "selected_model",
+            "test_mae_verified",
+            "metrics",
+            "methods",
+            "comparisons"
+          ],
           "additionalProperties": false,
           "properties": {
             "runs": { "type": "integer", "minimum": 1 },
             "status": { "type": "object", "additionalProperties": { "type": "integer" } },
             "selected_model": { "type": "object", "additionalProperties": { "type": "integer" } },
             "test_mae_verified": { "type": "integer", "minimum": 0 },
-            "metrics": { "type": "object", "additionalProperties": { "$ref": "#/$defs/statistic" } }
+            "metrics": { "type": "object", "additionalProperties": { "$ref": "#/$defs/statistic" } },
+            "methods": {
+              "type": "object",
+              "propertyNames": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+              "additionalProperties": { "$ref": "#/$defs/methodSummary" }
+            },
+            "comparisons": { "type": "array", "items": { "$ref": "#/$defs/comparison" } }
           }
         },
         "runs": { "type": "array", "items": { "$ref": "#/$defs/run" }, "minItems": 1 }
+      }
+    },
+    "methodInfo": {
+      "type": "object",
+      "required": [
+        "name",
+        "kind",
+        "estimator",
+        "zero_handling",
+        "extrapolation",
+        "identification",
+        "references"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "kind": { "enum": ["system-under-test", "baseline"] },
+        "estimator": { "type": "string" },
+        "zero_handling": { "type": "string" },
+        "extrapolation": { "type": "string" },
+        "identification": { "type": "array", "items": { "type": "string" } },
+        "references": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "methodMetrics": {
+      "type": "object",
+      "description": "Test metrics cover only the periods the method predicted; the two covered references use that same subset. Null marks an undefined value.",
+      "required": [
+        "test_mae",
+        "test_wape",
+        "covered_mean_benchmark_mae",
+        "covered_oracle_mae",
+        "response_mae",
+        "response_relative_error",
+        "grid_regret",
+        "grid_relative_regret"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "test_mae": { "type": ["number", "null"], "minimum": 0 },
+        "test_wape": { "type": ["number", "null"], "minimum": 0 },
+        "covered_mean_benchmark_mae": { "type": ["number", "null"], "minimum": 0 },
+        "covered_oracle_mae": { "type": ["number", "null"], "minimum": 0 },
+        "response_mae": { "type": "number", "minimum": 0 },
+        "response_relative_error": { "type": "number", "minimum": 0 },
+        "grid_regret": { "type": "number", "minimum": 0 },
+        "grid_relative_regret": { "type": ["number", "null"] }
+      }
+    },
+    "methodRun": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "details",
+            "test_covered",
+            "abstained_test_periods",
+            "chosen_price",
+            "metrics"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "const": "ok" },
+            "details": {
+              "type": "object",
+              "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+            },
+            "test_covered": { "type": "integer", "minimum": 0 },
+            "abstained_test_periods": {
+              "type": "array",
+              "items": { "type": "string", "format": "date" }
+            },
+            "chosen_price": { "type": "number", "exclusiveMinimum": 0 },
+            "metrics": { "$ref": "#/$defs/methodMetrics" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["status", "message"],
+          "additionalProperties": false,
+          "properties": { "status": { "const": "rejected" }, "message": { "type": "string" } }
+        }
+      ]
+    },
+    "methodRuns": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/methodRun" },
+      "required": ["autopricing"]
+    },
+    "methodSummary": {
+      "type": "object",
+      "required": ["status", "test_covered", "details", "metrics"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "test_covered": {
+          "type": "object",
+          "required": ["sum", "full_coverage_runs"],
+          "additionalProperties": false,
+          "properties": {
+            "sum": { "type": "integer", "minimum": 0 },
+            "full_coverage_runs": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "details": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "$ref": "#/$defs/statistic" },
+              { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+            ]
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "required": [
+            "test_mae",
+            "test_wape",
+            "covered_mean_benchmark_mae",
+            "covered_oracle_mae",
+            "response_mae",
+            "response_relative_error",
+            "grid_regret",
+            "grid_relative_regret"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "test_mae": { "$ref": "#/$defs/statistic" },
+            "test_wape": { "$ref": "#/$defs/statistic" },
+            "covered_mean_benchmark_mae": { "$ref": "#/$defs/statistic" },
+            "covered_oracle_mae": { "$ref": "#/$defs/statistic" },
+            "response_mae": { "$ref": "#/$defs/statistic" },
+            "response_relative_error": { "$ref": "#/$defs/statistic" },
+            "grid_regret": { "$ref": "#/$defs/statistic" },
+            "grid_relative_regret": { "$ref": "#/$defs/statistic" }
+          }
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "required": [
+        "baseline",
+        "metric",
+        "n",
+        "baseline_lower",
+        "autopricing_lower",
+        "tied",
+        "unpaired"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "baseline": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "metric": { "enum": ["test_mae", "response_mae", "grid_regret"] },
+        "n": { "type": "integer", "minimum": 0 },
+        "baseline_lower": { "type": "integer", "minimum": 0 },
+        "autopricing_lower": { "type": "integer", "minimum": 0 },
+        "tied": { "type": "integer", "minimum": 0 },
+        "unpaired": { "type": "integer", "minimum": 0 }
       }
     }
   }
