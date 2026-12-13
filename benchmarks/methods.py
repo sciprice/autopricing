@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import timedelta
-from math import exp, isfinite, log
+from math import exp, fsum, isfinite, log
 from statistics import StatisticsError, fmean, linear_regression
 from typing import Literal, Protocol
 
@@ -237,5 +237,139 @@ class LogLogOLS:
         return fitted
 
 
+# --- Poisson pseudo-maximum likelihood ------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class PoissonPMLFit:
+    log_intercept: float
+    elasticity: float
+    iterations: int
+    fitted_periods: int
+    zero_periods: int
+
+    def predict(self, prices: tuple[float, ...]) -> tuple[float | None, ...]:
+        return tuple(self._predict(price) for price in prices)
+
+    def _predict(self, price: float) -> float | None:
+        try:
+            units = exp(self.log_intercept + self.elasticity * log(price))
+        except (OverflowError, ValueError):
+            return None
+        return units if isfinite(units) else None
+
+    def details(self) -> Details:
+        return {
+            "log_intercept": self.log_intercept,
+            "elasticity": self.elasticity,
+            "iterations": self.iterations,
+            "fitted_periods": self.fitted_periods,
+            "zero_periods": self.zero_periods,
+        }
+
+
+def _poisson_log_likelihood(alpha: float, beta: float, x: list[float], y: list[float]) -> float:
+    """Poisson log-likelihood without the terms that do not depend on the parameters."""
+    try:
+        return fsum(yi * (alpha + beta * xi) - exp(alpha + beta * xi) for xi, yi in zip(x, y, strict=True))
+    except OverflowError:
+        return -float("inf")
+
+
+class PoissonPML:
+    """Constant-elasticity demand fitted by Poisson pseudo-maximum likelihood.
+
+    Solves sum (units - mu) = 0 and sum (units - mu) log price = 0 with
+    mu = exp(a + b log price), keeping zero-unit periods. The estimator is consistent
+    for the elasticity whenever the expected units follow A times price to the power
+    b, whatever the distribution of units, including many zeros.
+    """
+
+    MAX_ITERATIONS = 100
+    TOLERANCE = 1e-12
+
+    info = MethodInfo(
+        name="ppml",
+        kind="baseline",
+        estimator=(
+            "Poisson pseudo-maximum likelihood of units on log price over the whole "
+            "history (Newton's method with step halving)"
+        ),
+        zero_handling="Zero-unit periods are kept",
+        extrapolation="Predicts at any positive price",
+        identification=(
+            "Price is independent of unobserved demand shifters",
+            "Expected units follow A times price to the power b (constant elasticity)",
+            "One stationary demand curve over history and test",
+            "Observed units equal demand, with no stockouts or censoring",
+        ),
+        references=(
+            "Gourieroux, Monfort and Trognon (1984), Econometrica 52(3):701-720",
+            "Santos Silva and Tenreyro (2006), Review of Economics and Statistics 88(4):641-658",
+            "Santos Silva and Tenreyro (2010), Economics Letters 107(2):310-312",
+        ),
+    )
+
+    def fit(self, history: tuple[Observation, ...], *, validation_size: int) -> PoissonPMLFit:
+        # Estimates exist if and only if positive units occur at two or more prices:
+        # otherwise the likelihood keeps rising as the elasticity diverges.
+        positive_prices = {row.price for row in history if row.units > 0}
+        if not positive_prices:
+            raise MethodRejected("no period has positive units")
+        if len(positive_prices) < 2:
+            raise MethodRejected("positive units were observed at only one price")
+
+        log_prices = [log(row.price) for row in history]
+        center = fsum(log_prices) / len(log_prices)
+        x = [value - center for value in log_prices]
+        y = [float(row.units) for row in history]
+        alpha, beta = log(fsum(y) / len(y)), 0.0
+        current = _poisson_log_likelihood(alpha, beta, x, y)
+        for iteration in range(1, self.MAX_ITERATIONS + 1):  # noqa: B007 - reported below
+            mu = [exp(alpha + beta * xi) for xi in x]
+            gradient = (
+                fsum(yi - mi for yi, mi in zip(y, mu, strict=True)),
+                fsum((yi - mi) * xi for xi, yi, mi in zip(x, y, mu, strict=True)),
+            )
+            h00 = fsum(mu)
+            h01 = fsum(mi * xi for xi, mi in zip(x, mu, strict=True))
+            h11 = fsum(mi * xi * xi for xi, mi in zip(x, mu, strict=True))
+            determinant = h00 * h11 - h01 * h01
+            if not determinant > 0:
+                raise MethodRejected("the Poisson information matrix is singular")
+            step_alpha = (h11 * gradient[0] - h01 * gradient[1]) / determinant
+            step_beta = (h00 * gradient[1] - h01 * gradient[0]) / determinant
+            scale = 1.0
+            for _ in range(60):
+                candidate = _poisson_log_likelihood(
+                    alpha + scale * step_alpha, beta + scale * step_beta, x, y
+                )
+                if candidate >= current:
+                    break
+                scale /= 2
+            else:
+                raise MethodRejected("Poisson pseudo-likelihood did not improve")
+            alpha, beta = alpha + scale * step_alpha, beta + scale * step_beta
+            current = candidate
+            if max(abs(scale * step_alpha), abs(scale * step_beta)) < self.TOLERANCE:
+                break
+        else:
+            raise MethodRejected("Poisson pseudo-likelihood did not converge")
+
+        fitted = PoissonPMLFit(
+            log_intercept=alpha - beta * center,
+            elasticity=beta,
+            iterations=iteration,
+            fitted_periods=len(history),
+            zero_periods=len(history) - sum(row.units > 0 for row in history),
+        )
+        prices = [row.price for row in history]
+        if not all(map(isfinite, (fitted.log_intercept, fitted.elasticity))) or None in (
+            fitted.predict((min(prices), max(prices)))
+        ):
+            raise MethodRejected("Poisson predictions overflow inside the history price range")
+        return fitted
+
+
 AUTOPRICING = AutoPricingMethod()
-BASELINES: tuple[Method, ...] = (LogLogOLS(),)
+BASELINES: tuple[Method, ...] = (LogLogOLS(), PoissonPML())
