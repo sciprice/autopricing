@@ -273,7 +273,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 | A1 Benchmark strategy, synthetic ground-truth suite and result schema | P1 | — | Done in [PR #6](https://github.com/sciprice/autopricing/pull/6) |
 | A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Proposed |
 | A3 Independent baselines through a method interface | P1 | A1 | In review in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
-| A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | In review |
+| A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | In review in [PR #13](https://github.com/sciprice/autopricing/pull/13) |
 | A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Proposed |
 | A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
 | A6 Published benchmark page with traceable results | P2 | A1 | Proposed |
