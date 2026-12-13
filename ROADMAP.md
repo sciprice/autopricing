@@ -241,7 +241,7 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
 | --- | --- | --- | --- |
 | B1 Python performance baseline with pyperf and CI smoke runs | P1 | — | Done in [PR #7](https://github.com/sciprice/autopricing/pull/7) |
 | B2 Profiling report and candidate kernel selection | P2 | B1 | Done in [PR #9](https://github.com/sciprice/autopricing/pull/9) |
-| B3 Batch scenario evaluation API in pure Python | P2 | B2, API review | In review |
+| B3 Batch scenario evaluation API in pure Python | P2 | B2, API review | Done in [PR #10](https://github.com/sciprice/autopricing/pull/10) |
 | B4 Time-boxed native kernel experiment on a branch | P3 | B2, B3, decision 0002 | Blocked |
 | B5 Parity tests, Rust CI and cross-platform wheels | P3 | Positive B4 result | Blocked |
 
