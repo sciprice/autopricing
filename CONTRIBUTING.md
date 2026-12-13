@@ -1,9 +1,14 @@
 # Contributing to AutoPricing
 
-AutoPricing is developed by SciPrice. While SciPrice reviews the project license,
-please use [GitHub Issues](https://github.com/sciprice/autopricing/issues/new/choose)
-for bug reports and design feedback. SciPrice will open code contributions after the
-license and contribution terms are adopted.
+AutoPricing is developed by SciPrice and licensed under the
+[Apache License 2.0](LICENSE). Contributions are welcome. Use
+[GitHub Issues](https://github.com/sciprice/autopricing/issues/new/choose) for bug
+reports, design feedback and to discuss larger changes before you open a pull request.
+
+By submitting a contribution, you agree that it is licensed under the Apache License 2.0,
+as section 5 of the license describes. There is no contributor license agreement and no
+copyright transfer. Submit only work you have the right to license, and do not include
+proprietary, confidential or restricted data.
 
 ## Develop locally
 
