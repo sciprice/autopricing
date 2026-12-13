@@ -5,7 +5,7 @@ dependencies. The public Python API is exported from `autopricing`.
 
 | Path | Responsibility |
 | --- | --- |
-| `src/autopricing/demand.py` | Observation validation, baseline fitting, chronological evaluation, and bounded scenario projections |
+| `src/autopricing/demand.py` | Observation validation, baseline fitting, chronological evaluation, and bounded scenario projections, one price at a time or as a batch |
 | `tests/` | Contract tests for model selection, holdout isolation, scenario bounds, and invalid input |
 | `benchmarks/` | Synthetic ground-truth scenarios, evaluation harness and result schema, outside the installed package |
 | `examples/` | Reproducible workflow on generated data |

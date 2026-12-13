@@ -84,13 +84,14 @@ and platform, seeds and configuration. The CSV output has one row per scenario a
 The performance suite uses [pyperf](https://pyperf.readthedocs.io/). pyperf runs each
 benchmark in 20 worker processes by default, discards a warmup value in each, and
 stores every timed value with the Python build, CPU and system metadata. The suite
-times four operations on seeded `linear-randomized` data:
+times five operations on seeded `linear-randomized` data:
 
 | Benchmark | Sizes | What is timed |
 | --- | --- | --- |
 | `observations/<periods>` | 112, 1,000, 10,000 and 100,000 periods | Validating raw tuples into `Observation` objects |
 | `fit_demand/<periods>` | 112, 1,000, 10,000 and 100,000 periods | Splitting, fitting both baselines, selecting and refitting, with 14 validation and 14 test periods |
 | `scenarios/<candidates>` | 21, 1,000 and 100,000 prices | Projecting contribution for evenly spaced prices, from a study fitted on 1,000 periods |
+| `scenario_batch/<candidates>` | 21, 1,000 and 100,000 prices | The same projections through `DemandStudy.scenario_batch` |
 | `portfolio/<products>` | 100 and 1,000 products | Fitting 112 periods and projecting 21 prices for each product, with seed *i* for product *i* |
 
 `--suite kernels` (or `--suite all` for both) times computation strategies for the same arithmetic:

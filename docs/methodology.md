@@ -32,3 +32,11 @@ the observed prices does not establish the effect of changing price. Historical 
 may respond to demand expectations or coincide with promotions, seasonality, and
 stockouts. Use experimental or other credible identification evidence to estimate the
 effect of an intervention.
+
+`DemandStudy.scenario_batch` computes the same associational quantities with the same
+bounds as `scenarios`, as columns for many prices at once. When `model_name` is `"mean"`,
+the selected model has no price response. Projected units are the same at every price,
+and differences in projected contribution come from price alone. That does not show that
+demand is insensitive to price. When training prices varied, a linear response was
+estimated and then discarded on validation error. When they were constant, none could be
+estimated. AutoPricing does not yet signal these cases separately.

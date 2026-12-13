@@ -34,6 +34,16 @@ def test_projection_strategies_match_the_public_api_exactly():
     assert numpy_contribution.tolist() == contribution
 
 
+def test_public_batch_projection_matches_the_list_kernel_exactly():
+    prices = kernel_prices(1_000)
+    batch = linear_case()[1].scenario_batch(prices, unit_cost=kernels.UNIT_COST)
+
+    assert kernels.project_lists(prices) == (
+        list(batch.projected_units),
+        list(batch.projected_contribution),
+    )
+
+
 @pytest.mark.parametrize("project", [kernels.project_lists, kernels.project_numpy_convert])
 def test_projection_strategies_reject_prices_outside_fitted_bounds(project):
     study = linear_case()[1]
