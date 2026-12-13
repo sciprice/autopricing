@@ -1,0 +1,233 @@
+"""Methods the benchmark harness fits and scores on identical data.
+
+The harness owns the split, the prediction requests and every metric. A method sees
+only the history block (training and validation periods, never the final test
+block) and returns expected units per period for the prices the harness asks about.
+A method may abstain on a price by returning ``None``; the harness reports that as
+missing coverage rather than hiding it.
+
+This module is benchmark code, not AutoPricing's public API. It uses only the
+standard library and AutoPricing's public names.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import timedelta
+from math import exp, isfinite, log
+from statistics import StatisticsError, fmean, linear_regression
+from typing import Literal, Protocol
+
+from autopricing import DemandStudy, Observation, fit_demand
+
+Details = dict[str, str | int | float | bool | None]
+
+
+class MethodRejected(Exception):  # noqa: N818 - a result, not an error in the harness
+    """The method declines to fit this history; ``str(error)`` gives the reason.
+
+    It deliberately does not derive from ValueError, so programming errors in a
+    method propagate instead of being recorded as results.
+    """
+
+
+@dataclass(frozen=True, slots=True)
+class MethodInfo:
+    """What a method estimates and which assumptions its projections need."""
+
+    name: str
+    kind: Literal["system-under-test", "baseline"]
+    estimator: str
+    zero_handling: str
+    extrapolation: str
+    identification: tuple[str, ...]
+    references: tuple[str, ...] = ()
+
+    def describe(self) -> dict:
+        return {
+            "name": self.name,
+            "kind": self.kind,
+            "estimator": self.estimator,
+            "zero_handling": self.zero_handling,
+            "extrapolation": self.extrapolation,
+            "identification": list(self.identification),
+            "references": list(self.references),
+        }
+
+
+class FittedMethod(Protocol):
+    def predict(self, prices: tuple[float, ...]) -> tuple[float | None, ...]:
+        """Expected units per period for each price, or None to abstain.
+
+        Every price inside the history's price range must receive a finite,
+        nonnegative number.
+        """
+
+    def details(self) -> Details:
+        """JSON scalars that describe the fit, such as estimated coefficients."""
+
+
+class Method(Protocol):
+    info: MethodInfo
+
+    def fit(self, history: tuple[Observation, ...], *, validation_size: int) -> FittedMethod:
+        """Fit on chronological history rows, which never include the test block.
+
+        ``validation_size`` is the number of trailing history periods a method may
+        hold out for its own model selection. Raise ``MethodRejected`` when the
+        history cannot identify the method.
+        """
+
+
+# --- AutoPricing ----------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class AutoPricingFit:
+    study: DemandStudy
+
+    def predict(self, prices: tuple[float, ...]) -> tuple[float | None, ...]:
+        low, high = self.study.min_fitted_price, self.study.max_fitted_price
+        inside = [price for price in prices if low <= price <= high]
+        projected = iter(self.study.scenario_batch(inside, unit_cost=0.0).projected_units)
+        return tuple(next(projected) if low <= price <= high else None for price in prices)
+
+    def details(self) -> Details:
+        scores = dict(self.study.validation_mae)
+        return {
+            "selected_model": self.study.model_name,
+            "validation_mae_mean": scores["mean"],
+            "validation_mae_linear": scores.get("linear"),
+        }
+
+
+class AutoPricingMethod:
+    """AutoPricing through its public API, fitted without the test block.
+
+    ``fit_demand`` always reserves a final test block. Appending one zero-unit
+    sentinel period after the history and reserving it as the test block makes
+    ``fit_demand`` train, validate and refit on exactly the history rows. The
+    harness checks on every run that this fit equals the official full-series fit.
+    """
+
+    info = MethodInfo(
+        name="autopricing",
+        kind="system-under-test",
+        estimator=(
+            "Mean or linear OLS of units on price, selected by validation MAE "
+            "(the mean wins ties) and refitted on the history"
+        ),
+        zero_handling="Zero-unit periods are kept",
+        extrapolation="Abstains outside the fitted price range",
+        identification=(
+            "Price is independent of unobserved demand shifters",
+            "Expected units are constant or linear in price",
+            "One stationary demand curve over history and test",
+            "Observed units equal demand, with no stockouts or censoring",
+        ),
+    )
+
+    def fit(self, history: tuple[Observation, ...], *, validation_size: int) -> AutoPricingFit:
+        last = history[-1]
+        sentinel = Observation(last.period + timedelta(days=1), last.price, 0.0)
+        try:
+            study = fit_demand((*history, sentinel), validation_size=validation_size, test_size=1)
+        except ValueError as error:
+            raise MethodRejected(str(error)) from None
+        return AutoPricingFit(study)
+
+
+# --- Log-log OLS ----------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class LogLogOLSFit:
+    log_intercept: float
+    elasticity: float
+    smearing_factor: float
+    fitted_periods: int
+    excluded_zero_periods: int
+
+    def predict(self, prices: tuple[float, ...]) -> tuple[float | None, ...]:
+        return tuple(self._predict(price) for price in prices)
+
+    def _predict(self, price: float) -> float | None:
+        try:
+            units = self.smearing_factor * exp(self.log_intercept + self.elasticity * log(price))
+        except (OverflowError, ValueError):
+            return None
+        return units if isfinite(units) else None
+
+    def details(self) -> Details:
+        return {
+            "log_intercept": self.log_intercept,
+            "elasticity": self.elasticity,
+            "smearing_factor": self.smearing_factor,
+            "fitted_periods": self.fitted_periods,
+            "excluded_zero_periods": self.excluded_zero_periods,
+        }
+
+
+class LogLogOLS:
+    """Constant-elasticity demand: OLS of log units on log price, positive units only.
+
+    Predictions use Duan's smearing estimate, because exp of the mean log
+    understates the mean. Zero-unit periods cannot enter the logarithm; they are
+    dropped and counted, so the fit describes demand given positive sales and
+    overstates expected units when zeros are frequent.
+    """
+
+    info = MethodInfo(
+        name="log-log-ols",
+        kind="baseline",
+        estimator=(
+            "OLS of log units on log price over the whole history, "
+            "with Duan smearing retransformation"
+        ),
+        zero_handling="Zero-unit periods are dropped and counted",
+        extrapolation="Predicts at any positive price",
+        identification=(
+            "Price is independent of unobserved demand shifters",
+            "Expected units follow A times price to the power b (constant elasticity)",
+            "One stationary demand curve over history and test",
+            "Observed units equal demand, with no stockouts or censoring",
+            "Log-scale errors are independent of price",
+        ),
+        references=(
+            "Duan (1983), Journal of the American Statistical Association 78(383):605-610",
+            "Santos Silva and Tenreyro (2006), Review of Economics and Statistics 88(4):641-658",
+        ),
+    )
+
+    def fit(self, history: tuple[Observation, ...], *, validation_size: int) -> LogLogOLSFit:
+        positive = [row for row in history if row.units > 0]
+        if len(positive) < 2:
+            raise MethodRejected("fewer than two periods with positive units")
+        if all(row.price == positive[0].price for row in positive):
+            raise MethodRejected("positive units were observed at only one price")
+        log_prices = [log(row.price) for row in positive]
+        log_units = [log(row.units) for row in positive]
+        try:
+            elasticity, log_intercept = linear_regression(log_prices, log_units)
+        except StatisticsError:
+            raise MethodRejected("log prices do not vary") from None
+        try:
+            smearing = fmean(
+                exp(y - (log_intercept + elasticity * x))
+                for x, y in zip(log_prices, log_units, strict=True)
+            )
+        except OverflowError:
+            smearing = float("inf")
+        if not all(map(isfinite, (elasticity, log_intercept, smearing))):
+            raise MethodRejected("log-log estimates are not finite")
+        return LogLogOLSFit(
+            log_intercept=log_intercept,
+            elasticity=elasticity,
+            smearing_factor=smearing,
+            fitted_periods=len(positive),
+            excluded_zero_periods=len(history) - len(positive),
+        )
+
+
+AUTOPRICING = AutoPricingMethod()
+BASELINES: tuple[Method, ...] = (LogLogOLS(),)
