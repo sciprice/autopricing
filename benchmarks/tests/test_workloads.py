@@ -10,8 +10,10 @@ from benchmarks.synthetic import scenario_by_id
 from benchmarks.workloads import (
     FULL_CANDIDATES,
     FULL_PERIODS,
+    FULL_PRODUCTS,
     SMOKE_CANDIDATES,
     SMOKE_PERIODS,
+    SMOKE_PRODUCTS,
     candidate_prices,
     observations,
     study,
@@ -24,8 +26,9 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 def test_workload_names_cover_every_size_once():
     names = [workload.name for workload in workloads()]
 
-    assert len(names) == len(set(names)) == 2 * len(FULL_PERIODS) + len(FULL_CANDIDATES)
-    assert names[0] == "observations/112" and names[-1] == "scenarios/100000"
+    expected = 2 * len(FULL_PERIODS) + len(FULL_CANDIDATES) + len(FULL_PRODUCTS)
+    assert len(names) == len(set(names)) == expected
+    assert names[0] == "observations/112" and names[-1] == "portfolio/1000"
 
 
 def test_workload_data_matches_the_scientific_scenario():
@@ -35,13 +38,18 @@ def test_workload_data_matches_the_scientific_scenario():
 
 
 @pytest.mark.parametrize(
-    "workload", workloads(SMOKE_PERIODS, SMOKE_CANDIDATES), ids=lambda workload: workload.name
+    "workload",
+    workloads(SMOKE_PERIODS, SMOKE_CANDIDATES, SMOKE_PRODUCTS),
+    ids=lambda workload: workload.name,
 )
 def test_smoke_workloads_return_complete_results(workload):
     result = workload.call(workload.setup())
 
     if workload.name.startswith("fit_demand"):
         assert isinstance(result, DemandStudy)
+    elif workload.name.startswith("portfolio"):
+        assert len(result) == workload.size
+        assert all(len(projections) == 21 for projections in result)
     else:
         assert len(result) == workload.size
 
@@ -63,7 +71,8 @@ def test_pyperf_smoke_run_writes_shareable_results(tmp_path):
 
     suite = json.loads(output.read_text(encoding="utf-8"))
     names = [benchmark["metadata"]["name"] for benchmark in suite["benchmarks"]]
-    assert names == [workload.name for workload in workloads(SMOKE_PERIODS, SMOKE_CANDIDATES)]
+    smoke = workloads(SMOKE_PERIODS, SMOKE_CANDIDATES, SMOKE_PRODUCTS)
+    assert names == [workload.name for workload in smoke]
     assert suite["metadata"]["hostname"] == "not recorded"
     assert suite["metadata"]["python_executable"] == "not recorded"
     assert suite["metadata"]["workload_data"].startswith("linear-randomized seed 0")
