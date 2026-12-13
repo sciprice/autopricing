@@ -55,6 +55,23 @@ def test_constant_training_prices_only_evaluate_the_mean_baseline():
     assert study.test_mae == 4.0
 
 
+def test_constant_decimal_prices_cannot_select_a_spurious_linear_model():
+    rows = observations([0.10, 0.10, 0.10, 1.10, 0.10], [10, 10, 11, 53, 10])
+    study = fit_demand(rows, validation_size=1, test_size=1)
+
+    assert study.model_name == "mean"
+    assert study.validation_mae == (("mean", 53 - 31 / 3),)
+    assert study.test_mae == study.mean_baseline_test_mae == 11
+    assert [s.projected_units for s in study.scenarios([0.10, 1.10], unit_cost=0)] == [21, 21]
+
+
+def test_distinct_subcent_prices_remain_eligible_for_linear_fit():
+    rows = observations([0.101, 0.102, 0.103, 0.102, 0.101], [12, 10, 8, 10, 12])
+    study = fit_demand(rows, validation_size=1, test_size=1)
+
+    assert dict(study.validation_mae)["linear"] == pytest.approx(0)
+
+
 def test_ties_prefer_mean_and_linear_predictions_have_a_zero_floor():
     rows = observations([1, 2, 3, 4], [3, 3, 3, 3])
     assert fit_demand(rows, validation_size=1, test_size=1).model_name == "mean"

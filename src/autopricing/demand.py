@@ -47,6 +47,9 @@ class _Model:
 
 
 def _fit_linear(rows: Sequence[Observation]) -> _Model | None:
+    # Centering identical floats around a rounded mean can yield nonzero variance.
+    if all(row.price == rows[0].price for row in rows):
+        return None
     try:
         slope, intercept = linear_regression(
             [row.price for row in rows], [row.units for row in rows]
