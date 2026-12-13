@@ -262,7 +262,8 @@ data only. Reproduce with `uv run --locked python -m benchmarks.run --seeds 20`.
   experiment, and B4 stays blocked until a non-vectorizable workload takes more than
   about one second.
 - **Batch projection (B3, 2026-12-13).** SciPrice chose plain list and tuple inputs, with
-  no NumPy. `DemandStudy.scenario_batch` returns a `ScenarioBatch` of columns equal to
+  no NumPy, and approved the public names `ScenarioBatch` and `DemandStudy.scenario_batch`
+  in API review. `DemandStudy.scenario_batch` returns a `ScenarioBatch` of columns equal to
   `scenarios` bit for bit, with the same errors. A local pyperf run on an Apple M4 Pro
   with CPython 3.14.6 used 20 processes with 3 values each. The load average was 4 to 5.
   `scenarios` took 5.48 µs, 260 µs and 32.3 ms for 21, 1,000 and 100,000 prices. The batch
