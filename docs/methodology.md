@@ -4,7 +4,10 @@
 
 1. Use the earliest block to fit the mean observed units and an ordinary least squares
    regression of units on price. The linear baseline floors predictions at zero. When
-   training prices are constant, only the mean is fitted.
+   training prices are identical, only the mean is fitted. AutoPricing compares
+   the supplied training prices directly before regression. This avoids spurious
+   variation from floating-point arithmetic and preserves subcent differences.
+   A new price first seen during validation cannot qualify the linear model.
 2. Score candidates on the next block using mean absolute error (MAE) in observed units.
    Select the smallest MAE and prefer the mean in a tie.
 3. Refit the selected candidate and the mean benchmark on both earlier blocks. Report
