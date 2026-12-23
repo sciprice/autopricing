@@ -14,7 +14,7 @@ AutoPricing is the flagship project of **SciPrice** · *The Science of Pricing*.
 
 ## What works today
 
-AutoPricing is pre-alpha. It studies the demand history of one product:
+AutoPricing is alpha software. It studies the demand history of one product:
 
 1. **Fit** two baselines on the earliest periods: mean units, and a linear regression of
    units on price.
@@ -29,18 +29,15 @@ an optimal price, or handle several products, promotions or stockouts.
 
 ## Quickstart
 
-AutoPricing is not on PyPI yet, so run it from a source checkout. You need Python 3.11 or
-later and [uv](https://docs.astral.sh/uv/).
+AutoPricing needs Python 3.11 or later.
 
 ```sh
-git clone https://github.com/sciprice/autopricing.git
-cd autopricing
-uv sync --locked
+pip install autopricing
 ```
 
-Save this as `quickstart.py` and run it with `uv run --locked python quickstart.py`. It
-generates 84 days of synthetic sales at random prices, where true mean demand is
-`120 - 7 * price` units per day.
+Save this as `quickstart.py` and run it with `python quickstart.py`. It generates 84
+days of synthetic sales at random prices, where true mean demand is `120 - 7 * price`
+units per day.
 
 ```python
 from datetime import date, timedelta
