@@ -227,9 +227,10 @@ def fit_demand(
     final_mean = _Model("mean", fmean(row.units for row in fitting))
     final_model = final_mean
     if selected == "linear":
-        final_model = _fit_linear(fitting)
-        if final_model is None:
+        refitted = _fit_linear(fitting)
+        if refitted is None:
             raise ValueError("selected linear model could not be refitted")
+        final_model = refitted
 
     return DemandStudy(
         validation_mae=scores,
