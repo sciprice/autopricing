@@ -7,9 +7,25 @@ from math import isfinite
 from statistics import StatisticsError, fmean, linear_regression
 
 
+def _plain_number(value: float) -> float:
+    """Return floats and ints unchanged and any other real number as a float.
+
+    Fixed-width integers wrap around when a cost exceeds a price, and Decimal does not
+    mix with float. isfinite rejects strings, which float would parse.
+    """
+    if type(value) is float or type(value) is int:
+        return value
+    isfinite(value)
+    return float(value)
+
+
 @dataclass(frozen=True, slots=True)
 class Observation:
-    """One period's offered price and observed units for a single product."""
+    """One period's offered price and observed units for a single product.
+
+    Price and units accept any real number. Types other than float and int, such as
+    Decimal and NumPy scalars, are stored as float.
+    """
 
     period: date
     price: float
@@ -18,6 +34,10 @@ class Observation:
     def __post_init__(self) -> None:
         if type(self.period) is not date:
             raise ValueError("period must be a calendar date")
+        # Assign only on conversion: frozen assignment triples the cost of a row.
+        for name, value in (("price", self.price), ("units", self.units)):
+            if type(value) is not float and type(value) is not int:
+                object.__setattr__(self, name, _plain_number(value))
         if not isfinite(self.price) or self.price <= 0:
             raise ValueError("price must be positive and finite")
         if not isfinite(self.units) or self.units < 0:
@@ -119,12 +139,14 @@ class DemandStudy:
 
         Contribution is (price - unit cost) × projected units in one period.
         The projection is associational and cannot identify a pricing intervention's effect.
+        Prices and unit cost of types other than float and int are converted to float.
         """
+        unit_cost = _plain_number(unit_cost)
         if not isfinite(unit_cost) or unit_cost < 0:
             raise ValueError("unit_cost must be nonnegative and finite")
 
         results = []
-        for price in prices:
+        for price in map(_plain_number, prices):
             if not self.min_fitted_price <= price <= self.max_fitted_price:
                 raise ValueError("scenario prices must be within the fitted price bounds")
             units = self._model.predict(price)
@@ -147,8 +169,9 @@ class DemandStudy:
 
         Only prices of exact type float or int, with a float or int unit cost, take the
         columnar path that avoids creating one object per price. Other numbers, such as
-        NumPy scalars, Fraction or bool, give the same results through ``scenarios`` at
-        its cost or more; convert them with ``float`` first.
+        NumPy scalars, Decimal or Fraction, are converted to float and give the same
+        results through ``scenarios`` at its cost or more. Convert them with ``float``
+        first to avoid that.
 
         Contribution is (price - unit cost) × projected units in one period.
         The projection is associational and cannot identify a pricing intervention's
