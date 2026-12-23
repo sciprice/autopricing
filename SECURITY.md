@@ -6,5 +6,5 @@ Include the affected version or commit, impact, and the smallest safe reproducti
 Redact secrets and confidential data. Use the private report to coordinate disclosure
 with SciPrice maintainers.
 
-AutoPricing is in pre-release development. Reports against the current development
-branch are in scope. SciPrice will document ongoing version support when releases begin.
+AutoPricing has not been released yet. Reports against the main branch are in scope. Once
+releases begin, the latest release receives security fixes and earlier releases do not.

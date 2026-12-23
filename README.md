@@ -10,7 +10,7 @@ AutoPricing is the flagship project of **SciPrice** · *The Science of Pricing*.
 [Quickstart](https://sciprice.github.io/autopricing/quickstart/) ·
 [Methodology](https://sciprice.github.io/autopricing/methodology/) ·
 [Benchmarks](https://sciprice.github.io/autopricing/benchmarks/) ·
-[Roadmap](ROADMAP.md)
+[Roadmap](https://github.com/sciprice/autopricing/blob/main/ROADMAP.md)
 
 ## What works today
 
@@ -89,7 +89,7 @@ block above.
   identification evidence.
 - **The baselines are simple.** On synthetic data with constant-elasticity demand, a
   log-log regression recovers the price response far better than AutoPricing does. The
-  [roadmap](ROADMAP.md#findings-from-the-first-baseline-comparison) records this and other
+  [roadmap](https://github.com/sciprice/autopricing/blob/main/ROADMAP.md#findings-from-the-first-baseline-comparison) records this and other
   unfavorable results.
 
 ## Use your own data
@@ -102,8 +102,8 @@ for the data requirements and for projecting many prices at once.
 
 ## Contribute
 
-Read the [contribution guide](CONTRIBUTING.md), [governance](GOVERNANCE.md),
-[community standards](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
+Read the [contribution guide](https://github.com/sciprice/autopricing/blob/main/CONTRIBUTING.md), [governance](https://github.com/sciprice/autopricing/blob/main/GOVERNANCE.md),
+[community standards](https://github.com/sciprice/autopricing/blob/main/CODE_OF_CONDUCT.md) and [security policy](https://github.com/sciprice/autopricing/blob/main/SECURITY.md).
 
-AutoPricing is licensed under the [Apache License 2.0](LICENSE). To cite it, use
-[CITATION.cff](CITATION.cff).
+AutoPricing is licensed under the [Apache License 2.0](https://github.com/sciprice/autopricing/blob/main/LICENSE). To cite it, use
+[CITATION.cff](https://github.com/sciprice/autopricing/blob/main/CITATION.cff).

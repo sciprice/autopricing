@@ -71,6 +71,8 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Tests.** Validate the config on GitHub's next scheduled run, check uv lock
   consistency, test all supported interpreters and run packaging and workflow checks.
 - **Decision.** Confirm separate major reviews for future Actions updates.
+- **Progress (2026-12-23).** The Actions group is limited to minor and patch updates, so
+  each major upgrade gets its own PR.
 
 ### P0 · Add dependency review to pull requests
 
@@ -84,6 +86,9 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Tests.** Compare existing dependency PR diffs with graph results, check a no-change
   PR and verify fork permissions before requiring the job.
 - **Decision.** Founder selects severity and licensing rules after inventory review.
+- **Progress (2026-12-23).** A read-only dependency review job fails on new
+  vulnerabilities of moderate severity or higher, as a proposed cutoff. It is not a
+  required check yet. License rules and the dependency license inventory remain open.
 
 ### P1 · Authorize licensing and open code contributions
 
@@ -189,6 +194,12 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Decision.** Founder separately authorizes any privileged settings, public reporting,
   release environment and actual publication. Under Settings → Actions → General,
   evaluate requiring full SHA pins after checking compatibility with existing workflows.
+- **Progress (2026-12-23).** [RELEASING.md](RELEASING.md) and a release workflow with
+  trusted publishing are in place. The workflow publishes only from a `v*` tag on main,
+  through a `pypi` environment that the founder still has to create and protect. A manual
+  run builds and tests without publishing. PyPI returned 404 for `autopricing`, so the name
+  appeared free on this date. Scorecard has not been assessed. The build backend is
+  bounded but not locked, so a release can use a newer hatchling than CI last tested.
 
 ## Benchmarking, performance and presentation
 
@@ -379,7 +390,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 
 | Task | Priority | Depends on | Status |
 | --- | --- | --- | --- |
-| C1 README redesign with an executable, CI-checked quickstart | P1 | — | In review |
+| C1 README redesign with an executable, CI-checked quickstart | P1 | — | Done in [PR #16](https://github.com/sciprice/autopricing/pull/16) |
 | C2 Workflow diagram distinguishing implemented and planned stages | P2 | C1 | Proposed |
 | C3 Extension guide for scenarios, baselines and estimators | P2 | A3 | Proposed |
 | C4 Publish documentation and benchmark methodology | P1 | Pages approval | Done in [PR #8](https://github.com/sciprice/autopricing/pull/8) |
