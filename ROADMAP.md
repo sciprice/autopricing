@@ -98,9 +98,9 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Decision.** Founder confirms license, attribution, contribution terms and opening date.
 - **Progress (2026-12-13).** SciPrice chose the Apache License 2.0. The official text,
   SPDX metadata, license files in both distributions, README, contribution terms and
-  CITATION.cff are proposed in one PR. Authors remain credited as SciPrice. The package
-  has no runtime dependencies and vendors no third-party code, so no NOTICE file is
-  needed yet.
+  CITATION.cff merged in [PR #12](https://github.com/sciprice/autopricing/pull/12).
+  Authors remain credited as SciPrice. The package has no runtime dependencies and vendors
+  no third-party code, so no NOTICE file is needed yet.
 
 ### P1 · Measure coverage and close meaningful gaps
 
@@ -278,7 +278,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 | A1 Benchmark strategy, synthetic ground-truth suite and result schema | P1 | — | Done in [PR #6](https://github.com/sciprice/autopricing/pull/6) |
 | A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Proposed |
 | A3 Independent baselines through a method interface | P1 | A1 | Done in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
-| A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | In review in [PR #13](https://github.com/sciprice/autopricing/pull/13) |
+| A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | Done in [PR #13](https://github.com/sciprice/autopricing/pull/13) |
 | A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Proposed |
 | A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
 | A6 Published benchmark page with traceable results | P2 | A1 | Proposed |
@@ -362,7 +362,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 
 | Task | Priority | Depends on | Status |
 | --- | --- | --- | --- |
-| C1 README redesign with an executable, CI-checked quickstart | P1 | — | Proposed |
+| C1 README redesign with an executable, CI-checked quickstart | P1 | — | In review |
 | C2 Workflow diagram distinguishing implemented and planned stages | P2 | C1 | Proposed |
 | C3 Extension guide for scenarios, baselines and estimators | P2 | A3 | Proposed |
 | C4 Publish documentation and benchmark methodology | P1 | Pages approval | Done in [PR #8](https://github.com/sciprice/autopricing/pull/8) |
@@ -370,5 +370,9 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 - **C1 acceptance.** Describes only current behavior. The quickstart runs in CI. Badges
   are limited to live checks. No unpublished installation commands or performance
   claims. **Decision:** Existing SciPrice visual identity, if any, before adding assets.
+- **C1 progress (2026-12-22).** The README quickstart is a self-contained script. A test
+  runs it on each supported Python version and compares its output with the README. The
+  only badge is the live CI status. No visual assets were added, so the visual identity
+  decision stays open.
 - **C2 acceptance.** Accessible SVG that works in light and dark themes, with descriptive
   alternative text. Planned stages are labeled.
