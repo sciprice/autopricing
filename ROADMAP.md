@@ -181,7 +181,8 @@ decision needs a durable discussion. Link existing work instead of creating dupl
   trusted publishing are in place. The workflow publishes only from a `v*` tag on main,
   through a `pypi` environment that the founder still has to create and protect. A manual
   run builds and tests without publishing. PyPI returned 404 for `autopricing`, so the name
-  appeared free on this date. Scorecard has not been assessed.
+  appeared free on this date. Scorecard has not been assessed. The build backend is
+  bounded but not locked, so a release can use a newer hatchling than CI last tested.
 
 ## Benchmarking, performance and presentation
 

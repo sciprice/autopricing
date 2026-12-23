@@ -37,7 +37,7 @@ def falling(price, rng):
     [
         (study_of(falling), "No warning signs"),
         (study_of(falling, constant_training=True), "No price response could be estimated"),
-        (study_of(lambda price, rng: 50), "The mean predicted validation better"),
+        (study_of(lambda price, rng: 50), "The mean predicted validation at least as well"),
         (study_of(lambda price, rng: 7 * price + rng.gauss(0, 4)), "Projected units rise"),
         (study_of(falling, last_test_units=lambda price: 7 * price), "did not beat the mean"),
     ],

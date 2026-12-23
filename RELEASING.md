@@ -6,14 +6,17 @@ lets a version be uploaded twice, so a mistake costs a version number.
 
 ## Set up once
 
-1. **PyPI:** under Your account → Publishing, add a pending trusted publisher with project
+Follow this order, so that publishing is protected before PyPI accepts it.
+
+1. **GitHub environment:** in Settings → Environments, create `pypi`. Add the founder as a
+   required reviewer and allow deployments only from tags matching `v*`. Then add the
+   environment variable `PYPI_ENVIRONMENT_CONFIGURED` with the value `true`. The workflow
+   refuses to publish without it.
+2. **GitHub tags:** in Settings → Rules → Rulesets, add a tag ruleset for `v*` that
+   restricts creation, updates and deletion to the founder.
+3. **PyPI:** under Your account → Publishing, add a pending trusted publisher with project
    `autopricing`, owner `sciprice`, repository `autopricing`, workflow `release.yml` and
    environment `pypi`. No API token is needed. A pending publisher does not reserve the name.
-2. **GitHub environment:** in Settings → Environments, create `pypi`. Add the founder as a
-   required reviewer and allow deployments only from tags matching `v*`. Create it before
-   the first tag, because GitHub otherwise creates it without protection.
-3. **GitHub tags:** in Settings → Rules → Rulesets, add a tag ruleset for `v*` that
-   restricts creation, updates and deletion to the founder.
 
 ## Release a version
 

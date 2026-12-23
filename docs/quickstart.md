@@ -41,7 +41,7 @@ at_low, at_high = study.scenarios([low, high], unit_cost=0)
 if "linear" not in dict(study.validation_mae):
     print("No price response could be estimated. Did prices vary in the training periods?")
 elif study.model_name == "mean":
-    print("The mean predicted validation better. Projected units ignore price.")
+    print("The mean predicted validation at least as well. Projected units ignore price.")
 elif at_high.projected_units > at_low.projected_units:
     print("Projected units rise with price. Look for confounding first.")
 elif study.test_mae >= study.mean_baseline_test_mae:
