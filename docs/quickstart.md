@@ -20,7 +20,13 @@ Create one `Observation(period, price, units)` per comparable period for one pro
 Supply observations in strictly increasing calendar-date order. Use positive offered
 prices in a single currency and nonnegative unit counts or rates. Use comparable period
 length and exposure throughout. Retain zero sales when the product was available, and
-account for stockouts and missing observations before fitting.
+account for stockouts and missing observations before fitting. Prices, units and costs
+accept any real number, including `Decimal` and NumPy scalars, and AutoPricing computes
+with floats. The annotations say `float`, so a type checker asks you to convert other types.
+
+Convert single-precision columns before fitting, for example with
+`round(float(price), 2)`. A `float32` price of 12.99 is really 12.98999977, so a history of
+them has an upper bound just below 12.99 and rejects that price.
 
 Call `fit_demand(rows, validation_size=14, test_size=14)` to reserve the last 14
 observed periods for testing and the previous 14 for model selection. Choose block sizes
@@ -34,8 +40,9 @@ Use the same currency and unit basis for price and cost.
 `study.scenario_batch(prices, unit_cost=cost)` returns the same projections as
 `scenarios` for a list or tuple of prices, as three aligned columns in a `ScenarioBatch`.
 When prices are plain Python floats or ints, it avoids creating one object per price,
-which matters for thousands of candidates. Other numbers, such as NumPy scalars, take the
-slower per-price path, so convert them with `float` first.
+which matters for thousands of candidates. Other numbers, such as `Decimal` or NumPy
+scalars, give the same results on the slower per-price path. Convert them with `float`
+first to avoid that.
 
 ```python
 batch = study.scenario_batch([8.0, 9.5, 11.0], unit_cost=5.0)
