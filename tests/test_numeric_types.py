@@ -59,6 +59,19 @@ def test_decimal_prices_match_the_fitted_bounds_they_came_from():
         assert scenario.price == float(bound)
 
 
+def test_float32_prices_keep_their_exact_value_unless_rounded():
+    single = [np.float32(price + 0.99) for price in PRICES]
+    study = fit(single, UNITS)
+    assert study.max_fitted_price == float(np.float32(12.99)) < 12.99
+    assert len(study.scenarios(single[:4], unit_cost=5)) == 4
+    # The message shows the bound, so the cause is visible.
+    with pytest.raises(ValueError, match="fitted price bounds, .* to 12.98999977"):
+        study.scenarios([12.99], unit_cost=5)
+
+    rounded = fit([round(float(price), 2) for price in single], UNITS)
+    assert rounded.scenarios([12.99], unit_cost=5)[0].price == 12.99
+
+
 @pytest.mark.parametrize("value", ["8", None, 8j])
 def test_non_real_values_are_rejected(value):
     study = fit(PRICES, UNITS)

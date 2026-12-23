@@ -148,7 +148,10 @@ class DemandStudy:
         results = []
         for price in map(_plain_number, prices):
             if not self.min_fitted_price <= price <= self.max_fitted_price:
-                raise ValueError("scenario prices must be within the fitted price bounds")
+                raise ValueError(
+                    "scenario prices must be within the fitted price bounds, "
+                    f"{self.min_fitted_price} to {self.max_fitted_price}"
+                )
             units = self._model.predict(price)
             contribution = (price - unit_cost) * units
             if not isfinite(contribution):
