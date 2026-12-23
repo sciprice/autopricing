@@ -53,3 +53,5 @@ founder authorization. Review CodeQL results alongside them. See the
 - `Python 3.13`
 - `Python 3.14`
 - `Lint, docs, and distributions`
+
+CI also runs `Python 3.15`. Add it to the ruleset once it has passed on main.
