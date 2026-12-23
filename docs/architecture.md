@@ -12,7 +12,7 @@ dependencies. The public Python API is exported from `autopricing`.
 | `docs/` | Usage, evaluation protocol, and architecture |
 | `pyproject.toml` and `uv.lock` | Package metadata and locked development dependencies |
 | `docs/decisions/` | Architecture decision records |
-| `.github/workflows/` | Pull request checks and manual documentation deployment workflow |
+| `.github/workflows/` | Pull request checks, documentation deployment and releases |
 
 New estimators should fit from the training block and score against the same holdout
 protocol and benchmark. Keep data loading and business policies outside model fitting.

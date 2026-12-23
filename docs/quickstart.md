@@ -29,6 +29,32 @@ in advance based on the decision horizon and available history. Inspect `validat
 `study.scenarios([price_a, price_b], unit_cost=cost)` to compare caller-selected prices.
 Use the same currency and unit basis for price and cost.
 
+## Check a study before you use it
+
+A study can be valid and still say nothing useful about price. Run these checks on
+`study` first.
+
+```python
+low, high = study.min_fitted_price, study.max_fitted_price
+at_low, at_high = study.scenarios([low, high], unit_cost=0)
+
+if "linear" not in dict(study.validation_mae):
+    print("No price response could be estimated. Did prices vary in the training periods?")
+elif study.model_name == "mean":
+    print("The mean predicted validation better. Projected units ignore price.")
+elif at_high.projected_units > at_low.projected_units:
+    print("Projected units rise with price. Look for confounding first.")
+elif study.test_mae >= study.mean_baseline_test_mae:
+    print("The model did not beat the mean on the test periods.")
+else:
+    print("No warning signs. The price response is still an association.")
+```
+
+In the first two cases, projected contribution rises with price only because projected
+units stay the same. Do not read that as a reason to raise prices. When units rise with
+price, prices may have been set high because demand was expected to be high. Passing every
+check does not show what would happen if you changed a price.
+
 ## Many candidate prices
 
 `study.scenario_batch(prices, unit_cost=cost)` returns the same projections as

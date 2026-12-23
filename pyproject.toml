@@ -27,6 +27,7 @@ classifiers = [
 Repository = "https://github.com/sciprice/autopricing"
 Documentation = "https://sciprice.github.io/autopricing/"
 Issues = "https://github.com/sciprice/autopricing/issues"
+Changelog = "https://github.com/sciprice/autopricing/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -45,7 +46,16 @@ packages = ["src/autopricing"]
 core-metadata-version = "2.4"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/README.md", "/pyproject.toml"]
+include = [
+  "/src",
+  "/tests",
+  "/docs/quickstart.md",
+  "/examples",
+  "/CHANGELOG.md",
+  "/CITATION.cff",
+  "/README.md",
+  "/pyproject.toml",
+]
 core-metadata-version = "2.4"
 
 [tool.pytest.ini_options]
