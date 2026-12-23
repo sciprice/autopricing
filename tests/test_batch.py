@@ -238,7 +238,7 @@ def test_other_numeric_types_take_the_reference_path(monkeypatch, price):
 
     assert len(calls) == 1
     assert_identical(batch, expected)
-    assert type(batch.prices[0]) is type(price)
+    assert type(batch.prices[0]) is float
 
 
 @pytest.mark.parametrize("unit_cost", [Fraction(2), True, Decimal(2)])
@@ -286,9 +286,9 @@ def test_prices_are_read_once_at_the_start_of_the_call():
     prices = [low, None, low]
 
     class Mutating(float):
-        def __sub__(self, other):
+        def __float__(self):
             prices[2] = 1e6
-            return float(self) - other
+            return super().__float__()
 
     prices[1] = Mutating((low + high) / 2)
     batch = study.scenario_batch(prices, unit_cost=1.0)

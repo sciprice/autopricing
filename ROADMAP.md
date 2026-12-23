@@ -117,6 +117,9 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Tests.** Confirm unimported modules count, inspect missed paths and compare
   clean local and CI runs with the same interpreter.
 - **Decision.** Maintainer selects the metric and threshold after baseline review.
+- **Progress (2026-12-23).** The `Lint, docs, and distributions` job reports line and
+  branch coverage. The baseline on main at 7898318 was 94% combined. No floor is enforced
+  until the maintainer selects one.
 
 ### P1 · Verify demand recovery and numerical invariants
 
@@ -129,6 +132,16 @@ decision needs a durable discussion. Link existing work instead of creating dupl
   changing units and perturbed holdouts across supported Python versions.
 - **Decision.** Agree tolerances before observing test outcomes. Proposed changes to
   model eligibility need separate scientific review.
+- **Progress (2026-12-23).** Hypothesis properties compare each study with exact rational
+  arithmetic, for prices from 0.01 to 100 in cents and up to 1,000,000 units. They also
+  check that future periods change only the test scores, that scenarios respect the price
+  bounds, and that changing units rescales results exactly. Ten seeded noisy histories
+  recover the true demand within sampling error. The relative tolerance of 1e-9 follows
+  from a rounding-error argument recorded in the test.
+- **Known limit.** Prices that differ only in the last few binary digits make the
+  regression ill-conditioned. In a local fuzz run, prices near 10 that were 1e-9 apart
+  gave errors up to 1e-6 of peak units, and prices 2e-15 apart up to 0.56. Real price
+  steps are far larger, so no eligibility rule was added.
 
 ### P1 · Check types and workflows locally and in CI
 
@@ -141,6 +154,10 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Tests.** Verify a clean checkout, demonstrate failures on temporary invalid inputs,
   and run the existing matrix and installed-wheel smoke test.
 - **Decision.** Review type strictness and CI cost before requiring each new check.
+- **Progress (2026-12-23).** mypy checks the package in strict mode, the package ships
+  `py.typed`, and a checksum-pinned actionlint checks workflows. Both run inside the
+  existing required job. Dependabot does not update the actionlint pin. Pre-commit hooks
+  are not planned until a contributor asks for them.
 
 ### P1 · Publish verified documentation and improve onboarding
 

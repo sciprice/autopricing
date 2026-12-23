@@ -20,7 +20,9 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Scientific/Engineering",
+  "Typing :: Typed",
 ]
 
 [project.urls]
@@ -31,10 +33,13 @@ Changelog = "https://github.com/sciprice/autopricing/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
+  "hypothesis>=6.150,<7",
   "jsonschema>=4.23,<5",
+  "mypy>=1.18,<3",
   "numpy>=2.1,<3",
   "pyperf>=2.11,<3",
   "pytest>=8.4,<10",
+  "pytest-cov>=6,<8",
   "ruff>=0.11,<1",
   "twine>=6.1,<8",
 ]
@@ -61,6 +66,18 @@ core-metadata-version = "2.4"
 [tool.pytest.ini_options]
 testpaths = ["tests", "benchmarks/tests"]
 addopts = "--strict-config --strict-markers"
+
+[tool.coverage.run]
+branch = true
+source = ["autopricing"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.11"
+strict = true
 
 [tool.ruff]
 target-version = "py311"

@@ -18,7 +18,8 @@ Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
 uv sync --locked --group docs
 uv run --locked ruff check src tests examples benchmarks
 uv run --locked ruff format --check src tests examples benchmarks
-uv run --locked pytest
+uv run --locked mypy
+uv run --locked pytest --cov
 uv run --locked python examples/synthetic_demand.py
 uv run --locked python -m benchmarks.run --seeds 5
 uv run --locked python -m benchmarks.performance --sizes smoke --debug-single-value
