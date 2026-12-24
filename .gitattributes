@@ -1,0 +1,2 @@
+# Windows checkouts convert line endings by default, which breaks the license hash check.
+* text=auto eol=lf

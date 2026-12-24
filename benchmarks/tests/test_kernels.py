@@ -81,7 +81,7 @@ def test_profiling_reports_named_workloads(capsys):
 
     output = capsys.readouterr().out
     assert output.startswith("== scenarios/21")
-    assert "src/autopricing/demand.py" in output
+    assert " src/autopricing/demand.py" in output
 
 
 def test_profiling_rejects_unknown_workloads():
