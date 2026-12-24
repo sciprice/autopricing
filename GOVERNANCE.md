@@ -54,4 +54,5 @@ founder authorization. Review CodeQL results alongside them. See the
 - `Python 3.14`
 - `Lint, docs, and distributions`
 
-CI also runs `Python 3.15`. Add it to the ruleset once it has passed on main.
+CI also runs `Python 3.15`, `Windows, Python 3.11` and `Windows, Python 3.15`. Add them to
+the ruleset once they have passed on main.

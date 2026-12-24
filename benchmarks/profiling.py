@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import cProfile
 import io
+import os
 import pstats
 import sys
 from pathlib import Path
@@ -53,8 +54,9 @@ def report(stats: pstats.Stats, top: int) -> str:
     stream = io.StringIO()
     stats.stream = stream
     stats.sort_stats("tottime", "cumulative").print_stats(top)
-    root = str(Path(__file__).resolve().parent.parent) + "/"
-    lines = [line.replace(root, "") for line in stream.getvalue().splitlines()]
+    root = str(Path(__file__).resolve().parent.parent) + os.sep
+    # Windows paths use backslashes. Print the same relative paths everywhere.
+    lines = [line.replace(root, "").replace("\\", "/") for line in stream.getvalue().splitlines()]
     return "\n".join(line for line in lines if line.strip())
 
 
