@@ -200,6 +200,8 @@ decision needs a durable discussion. Link existing work instead of creating dupl
   run builds and tests without publishing. PyPI returned 404 for `autopricing`, so the name
   appeared free on this date. Scorecard has not been assessed. The build backend is
   bounded but not locked, so a release can use a newer hatchling than CI last tested.
+  The 0.1.0 metadata is prepared. Publication waits for the founder's setup, tag and
+  approval.
 
 ## Benchmarking, performance and presentation
 

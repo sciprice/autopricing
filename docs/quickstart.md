@@ -1,7 +1,12 @@
 # Quickstart
 
-With Python 3.11 or later and [uv](https://docs.astral.sh/uv/) installed, run the example
-from the source checkout.
+Install AutoPricing with Python 3.11 or later.
+
+```sh
+pip install autopricing
+```
+
+To run the bundled example, use a source checkout and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 git clone https://github.com/sciprice/autopricing.git
