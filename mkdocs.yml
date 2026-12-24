@@ -20,3 +20,4 @@ nav:
   - Decisions:
       - Benchmark infrastructure: decisions/0001-benchmark-infrastructure.md
       - Native acceleration strategy: decisions/0002-native-acceleration-strategy.md
+      - Dependency policy: decisions/0003-dependency-policy.md

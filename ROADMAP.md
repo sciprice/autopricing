@@ -88,7 +88,10 @@ decision needs a durable discussion. Link existing work instead of creating dupl
 - **Decision.** Founder selects severity and licensing rules after inventory review.
 - **Progress (2026-12-23).** A read-only dependency review job fails on new
   vulnerabilities of moderate severity or higher, as a proposed cutoff. It is not a
-  required check yet. License rules and the dependency license inventory remain open.
+  required check yet.
+- **Progress (2026-12-24).** [Decision 0003](docs/decisions/0003-dependency-policy.md)
+  holds the license inventory and proposes the severity cutoff, license list and exception
+  rules. No license is unknown. The job is still not a required check.
 
 ### P1 · Authorize licensing and open code contributions
 
