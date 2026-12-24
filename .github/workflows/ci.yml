@@ -77,7 +77,7 @@ jobs:
       - run: uv run --locked ruff check src tests examples benchmarks
       - run: uv run --locked ruff format --check src tests examples benchmarks
       - run: uv run --locked mypy
-      - name: Report line and branch coverage
+      - name: Require line and branch coverage
         run: uv run --locked pytest -q --cov
       - name: Lint workflows
         env:
