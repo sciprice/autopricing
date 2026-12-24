@@ -118,8 +118,9 @@ decision needs a durable discussion. Link existing work instead of creating dupl
   clean local and CI runs with the same interpreter.
 - **Decision.** Maintainer selects the metric and threshold after baseline review.
 - **Progress (2026-12-23).** The `Lint, docs, and distributions` job reports line and
-  branch coverage. The baseline on main at 7898318 was 94% combined. No floor is enforced
-  until the maintainer selects one.
+  branch coverage. The baseline on main at 7898318 was 94% combined.
+- **Progress (2026-12-24).** Combined coverage is 98%, and the same job now fails below 90%,
+  as a proposed floor. The three uncovered lines are guards against numeric failures.
 
 ### P1 · Verify demand recovery and numerical invariants
 

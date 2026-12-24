@@ -74,6 +74,8 @@ branch = true
 source = ["autopricing"]
 
 [tool.coverage.report]
+# Combined line and branch coverage of the package.
+fail_under = 90
 show_missing = true
 
 [tool.mypy]
