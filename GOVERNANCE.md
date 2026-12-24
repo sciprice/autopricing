@@ -44,15 +44,16 @@ SciPrice revisits the self-review exception when another maintainer joins.
 
 ### Checks for main
 
-Select these exact AutoPricing CI job names in the main branch ruleset after
-founder authorization. Review CodeQL results alongside them. See the
+The main branch ruleset requires these exact AutoPricing CI job names. Changing them
+needs founder authorization. Renaming a job blocks every merge until the ruleset is
+updated to match. Review CodeQL results alongside them. See the
 [hardening roadmap](ROADMAP.md) for setup and enforcement limits.
 
 - `Python 3.11`
 - `Python 3.12`
 - `Python 3.13`
 - `Python 3.14`
+- `Python 3.15`
+- `Windows, Python 3.11`
+- `Windows, Python 3.15`
 - `Lint, docs, and distributions`
-
-CI also runs `Python 3.15`, `Windows, Python 3.11` and `Windows, Python 3.15`. Add them to
-the ruleset once they have passed on main.
