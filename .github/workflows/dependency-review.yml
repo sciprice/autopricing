@@ -1,6 +1,7 @@
 name: Dependency review
 
-# Fails a pull request that adds a dependency with a known vulnerability.
+# Fails a pull request that adds a dependency with a known vulnerability or a license
+# that is not listed. See docs/decisions/0003-dependency-policy.md.
 on:
   pull_request:
     branches: [main]
@@ -20,3 +21,7 @@ jobs:
         with:
           fail-on-severity: moderate
           fail-on-scopes: runtime, development, unknown
+          allow-licenses: >-
+            0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, CC0-1.0, MIT, MIT-0,
+            MPL-2.0, PSF-2.0, Python-2.0.1, Zlib
+          allow-dependencies-licenses: pkg:pypi/docutils
