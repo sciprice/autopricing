@@ -24,8 +24,5 @@ uv run --locked pytest benchmarks/tests
 | `schemas/result.schema.json` | Result format, version 2 |
 | `tests/` | Reproducibility, ground-truth, harness and workload tests |
 
-Results contain synthetic data only. Do not commit generated results. Add a scenario
-by defining its demand, price rule, expected behavior and a test of that behavior. Add a
-method by implementing `Method` in `methods.py`: fit on the history only, raise
-`MethodRejected` rather than `ValueError` when the data cannot identify it, register it
-in `BASELINES` and test it against hand calculations.
+Results contain synthetic data only. Do not commit generated results. To add a scenario
+or a baseline, follow [Extend AutoPricing](../docs/extending.md).

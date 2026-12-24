@@ -14,6 +14,7 @@ dependencies. The public Python API is exported from `autopricing`.
 | `docs/decisions/` | Architecture decision records |
 | `.github/workflows/` | Pull request checks, documentation deployment and releases |
 
-New estimators should fit from the training block and score against the same holdout
-protocol and benchmark. Keep data loading and business policies outside model fitting.
+See [Extend AutoPricing](extending.md) to add a scenario or baseline, or to propose an
+estimator. New estimators should fit from the training block and score against the same
+holdout protocol and benchmark. Keep data loading and business policies outside model fitting.
 Propose public API changes with a working example and a description of data assumptions.
