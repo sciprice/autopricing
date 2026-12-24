@@ -40,7 +40,8 @@ jobs:
           python .github/scripts/check_release.py "$GITHUB_REF_NAME"
       - run: uv sync --locked --python 3.13
       - run: uv run --locked pytest
-      - run: uv build --python 3.13
+      # Build with the hatchling version in uv.lock.
+      - run: uv build --no-build-isolation
       - run: uv run --locked twine check --strict dist/*
       - name: Run the synthetic example from the installed wheel
         run: uv run --no-project --isolated --python 3.13 --with "$(realpath dist/*.whl)" python examples/synthetic_demand.py

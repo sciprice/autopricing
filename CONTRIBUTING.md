@@ -24,9 +24,12 @@ uv run --locked python examples/synthetic_demand.py
 uv run --locked python -m benchmarks.run --seeds 5
 uv run --locked python -m benchmarks.performance --sizes smoke --debug-single-value
 uv run --locked --group docs mkdocs build --strict
-uv build
+uv build --no-build-isolation
 uv run --locked twine check --strict dist/*
 ```
+
+The build command uses the locked hatchling from the synced environment. A plain `uv build`
+fetches the newest version that `pyproject.toml` allows.
 
 Work on a feature branch and make small commits with a clear purpose. Open a draft pull
 request early with the problem, proposed behavior, evidence, and any work still in

@@ -198,8 +198,9 @@ decision needs a durable discussion. Link existing work instead of creating dupl
   trusted publishing are in place. The workflow publishes only from a `v*` tag on main,
   through a `pypi` environment that the founder still has to create and protect. A manual
   run builds and tests without publishing. PyPI returned 404 for `autopricing`, so the name
-  appeared free on this date. Scorecard has not been assessed. The build backend is
-  bounded but not locked, so a release can use a newer hatchling than CI last tested.
+  appeared free on this date. Scorecard has not been assessed. CI and releases build with
+  the hatchling version in `uv.lock`, so a release uses the build tool that CI tested.
+  0.1.0 was built before this change.
 - **Release (2026-12-23).** [AutoPricing 0.1.0](https://pypi.org/project/autopricing/0.1.0/)
   is on PyPI, published through the protected environment after founder approval. The PyPI
   files match the inspected build by SHA-256 and carry provenance attestations. Installed
