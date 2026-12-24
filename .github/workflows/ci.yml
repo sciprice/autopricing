@@ -90,7 +90,8 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint"
       - run: uv run --locked --group docs mkdocs build --strict
-      - run: uv build --python 3.13
+      # Build with the hatchling version in uv.lock.
+      - run: uv build --no-build-isolation
       - run: uv run --locked twine check --strict dist/*
       - name: Run the synthetic example from the installed wheel
         run: uv run --no-project --isolated --python 3.13 --with "$(realpath dist/*.whl)" python examples/synthetic_demand.py
