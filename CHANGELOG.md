@@ -4,6 +4,10 @@ Notable changes for people who use the `autopricing` package. Versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, a minor release may change the
 public API, and this file says how to adapt.
 
+## Unreleased
+
+No changes yet.
+
 ## 0.1.0 · 2026-12-23
 
 First release. AutoPricing studies the demand history of one product:

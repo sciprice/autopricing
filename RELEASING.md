@@ -6,7 +6,8 @@ lets a version be uploaded twice, so a mistake costs a version number.
 
 ## Set up once
 
-Follow this order, so that publishing is protected before PyPI accepts it.
+Completed for 0.1.0 on 2026-12-23. To repeat it, follow this order, so that publishing is
+protected before PyPI accepts it.
 
 1. **GitHub environment:** in Settings → Environments, create `pypi`. Add the founder as a
    required reviewer and allow deployments only from tags matching `v*`. Then add the
@@ -22,19 +23,16 @@ Follow this order, so that publishing is protected before PyPI accepts it.
 
 1. Open a release pull request that:
    - sets the version in `pyproject.toml` and `CITATION.cff`, then runs `uv lock`;
-   - renames `Unreleased` in `CHANGELOG.md` to `X.Y.Z · YYYY-MM-DD`;
-   - for the first release, replaces the "not on PyPI yet" text in `README.md` with
-     `pip install autopricing`, and updates the status in the classifiers and `SECURITY.md`.
+   - renames `Unreleased` in `CHANGELOG.md` to `X.Y.Z · YYYY-MM-DD`.
 2. Check the metadata with `python .github/scripts/check_release.py vX.Y.Z`.
-3. Merge after review. For the first release, finish the setup above before merging: the
-   README and the documentation site then tell people to install a name that anyone could
-   still register, so publish promptly. In Actions, run **Release AutoPricing** manually
-   on main. A manual run builds and tests the distributions and never publishes.
+3. Merge after review. In Actions, run **Release AutoPricing** manually on main. A manual
+   run builds and tests the distributions and never publishes.
 4. Tag the merged commit and push the tag.
 5. Inspect the `distributions` artifact, then approve the `pypi` deployment.
 6. Install the published version in a clean environment, run the README quickstart, and
    create the GitHub release from the changelog entry.
-7. Open a pull request that sets the next `.dev0` version.
+7. Open a pull request that sets the next `.dev0` version and adds an `Unreleased` entry to
+   `CHANGELOG.md`.
 
 ## If a release is wrong
 

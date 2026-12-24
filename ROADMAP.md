@@ -200,8 +200,10 @@ decision needs a durable discussion. Link existing work instead of creating dupl
   run builds and tests without publishing. PyPI returned 404 for `autopricing`, so the name
   appeared free on this date. Scorecard has not been assessed. The build backend is
   bounded but not locked, so a release can use a newer hatchling than CI last tested.
-  The 0.1.0 metadata is prepared. Publication waits for the founder's setup, tag and
-  approval.
+- **Release (2026-12-23).** [AutoPricing 0.1.0](https://pypi.org/project/autopricing/0.1.0/)
+  is on PyPI, published through the protected environment after founder approval. The PyPI
+  files match the inspected build by SHA-256 and carry provenance attestations. Installed
+  from PyPI on Python 3.11–3.14, the package reproduces the README quickstart.
 
 ## Benchmarking, performance and presentation
 
