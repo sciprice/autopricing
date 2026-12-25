@@ -179,7 +179,11 @@ def outcome(record: dict, rule: str, metric: str) -> float | None:
 def paired(runs: list[dict], rule: str, reference: str, metric: str) -> tuple[float, float, float]:
     """Mean paired difference (rule minus reference) with a 95% normal interval."""
     pairs = [(outcome(r, rule, metric), outcome(r, reference, metric)) for r in runs]
-    differences = [a - b for a, b in pairs if a is not None and b is not None]
+    return mean_interval([a - b for a, b in pairs if a is not None and b is not None])
+
+
+def mean_interval(differences: list[float]) -> tuple[float, float, float]:
+    """Mean with a 95% normal interval."""
     center = fmean(differences)
     half = 1.96 * stdev(differences) / sqrt(len(differences))
     return center, center - half, center + half
@@ -297,7 +301,9 @@ def main(
     description: str = __doc__.splitlines()[0],
     first_seed: int = FIRST_SEED,
     run_study: Callable[[list[int]], dict] = run,
+    render_study: Callable[[dict], str] | None = None,
 ) -> int:
+    render_study = render_study or render
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--first-seed", type=int, default=first_seed)
     parser.add_argument("--seeds", type=int, default=SEED_COUNT, help="number of seeds")
@@ -305,7 +311,7 @@ def main(
     parser.add_argument("--render", type=Path, help="print the tables of a saved result and exit")
     args = parser.parse_args(argv)
     if args.render:
-        sys.stdout.write(render(json.loads(args.render.read_text(encoding="utf-8"))))
+        sys.stdout.write(render_study(json.loads(args.render.read_text(encoding="utf-8"))))
         return 0
     if args.seeds < 2 or args.first_seed < 0:
         parser.error("--seeds must be at least 2 and --first-seed nonnegative")
@@ -313,7 +319,7 @@ def main(
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, allow_nan=False) + "\n", encoding="utf-8")
-    sys.stdout.write(render(result))
+    sys.stdout.write(render_study(result))
     return 0
 
 
