@@ -138,14 +138,19 @@ def evaluate_run(scenario: Scenario, seed: int) -> dict:
     }
 
 
-def run(seeds: list[int]) -> dict:
+def run(
+    seeds: list[int],
+    scenarios: tuple = STUDY_SCENARIOS,
+    suite: str = SUITE,
+    generator_version: str = GENERATOR_VERSION,
+) -> dict:
     return {
-        "suite": SUITE,
+        "suite": suite,
         "kind": "scientific",
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "environment": environment(),
         "configuration": {
-            "generator_version": GENERATOR_VERSION,
+            "generator_version": generator_version,
             "seeds": seeds,
             "price_grid_size": DEFAULT_GRID_SIZE,
             "origins": list(ORIGINS),
@@ -159,7 +164,7 @@ def run(seeds: list[int]) -> dict:
                 "data_generating_process": scenario.describe(),
                 "runs": [evaluate_run(scenario, seed) for seed in seeds],
             }
-            for scenario in STUDY_SCENARIOS
+            for scenario in scenarios
         ],
     }
 
@@ -286,9 +291,15 @@ def render(result: dict) -> str:
     )
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--first-seed", type=int, default=FIRST_SEED)
+def main(
+    argv: list[str] | None = None,
+    *,
+    description: str = __doc__.splitlines()[0],
+    first_seed: int = FIRST_SEED,
+    run_study: Callable[[list[int]], dict] = run,
+) -> int:
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--first-seed", type=int, default=first_seed)
     parser.add_argument("--seeds", type=int, default=SEED_COUNT, help="number of seeds")
     parser.add_argument("--output", type=Path, help="write the raw JSON result here")
     parser.add_argument("--render", type=Path, help="print the tables of a saved result and exit")
@@ -298,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.seeds < 2 or args.first_seed < 0:
         parser.error("--seeds must be at least 2 and --first-seed nonnegative")
-    result = run(list(range(args.first_seed, args.first_seed + args.seeds)))
+    result = run_study(list(range(args.first_seed, args.first_seed + args.seeds)))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, allow_nan=False) + "\n", encoding="utf-8")
