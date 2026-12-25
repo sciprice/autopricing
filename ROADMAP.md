@@ -348,7 +348,11 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 - **A4 follow-up (2026-12-25).** The [demand drift report](docs/reports/2026-12-demand-drift.md)
   repeats the comparison with changing demand. The longer block helped in four of eight kinds of
   change and hurt in three, mainly when price came to matter less. The advice stays with that
-  exception. Fitting on recent days only is untested.
+  exception.
+- **A4 follow-up (2026-12-25).** The [recent days report](docs/reports/2026-12-recent-days.md)
+  compares 98, 56 and 28 days of history. 56 days helped in six of eight kinds of change and
+  hurt when demand was steady, so it is advised only after a known change. AutoPricing does not
+  detect changes in demand.
 - **A5 acceptance.** Download script pins a SHA-256 and documents cleaning, returns and
   cancellations. Results are labeled observational.
 - **A6 acceptance.** Every published number links to the commit, command, environment
