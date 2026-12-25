@@ -222,6 +222,6 @@ and matched every choice and interval.
 - In `response-weakens` and `response-disappears`, the highest price is best by the test days.
   The mean model always favors the highest price, so choosing it paid off there even though
   price still mattered in `response-weakens`.
-- Only blocks of 14 and 56 days were compared. A block between them was not tested, and
-  neither was fitting on recent days only.
+- Only blocks of 14 and 56 days were compared. A block between them was not tested. The
+  [recent days report](2026-12-recent-days.md) tests fitting on fewer days.
 - Seasonality, promotions and stockouts were not simulated.

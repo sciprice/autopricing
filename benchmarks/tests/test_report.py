@@ -6,12 +6,17 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from benchmarks import drift, report, rolling
+from benchmarks import drift, recent, report, rolling
 from benchmarks.run import SUITE
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "benchmarks" / "schemas" / "result.schema.json"
-RENDERERS = {SUITE: report.render, rolling.SUITE: rolling.render, drift.SUITE: rolling.render}
+RENDERERS = {
+    SUITE: report.render,
+    rolling.SUITE: rolling.render,
+    drift.SUITE: rolling.render,
+    recent.SUITE: recent.render,
+}
 RAW_RESULTS = sorted((ROOT / "docs" / "reports").glob("*.json"))
 
 

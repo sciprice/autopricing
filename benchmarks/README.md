@@ -18,6 +18,7 @@ uv run --locked pytest benchmarks/tests
 | `evaluate.py` | Harness-owned splits, integrity checks, metrics, comparisons and summaries |
 | `report.py` | Tables of a published report, rendered from its raw JSON result |
 | `drift.py` | The same comparison when demand changes over time |
+| `recent.py` | Whole history against only the most recent days, on the same changing demand |
 | `rolling.py` | Comparison of model selection over one or several origins |
 | `run.py` | Command line, environment capture, JSON and CSV output |
 | `workloads.py` | Computational workloads with untimed, cached setup |
