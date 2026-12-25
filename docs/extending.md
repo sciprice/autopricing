@@ -224,4 +224,4 @@ Low prediction error does not show that a model has the right price response. Se
   [contribution guide](https://github.com/sciprice/autopricing/blob/main/CONTRIBUTING.md#develop-locally).
 - State the seeds, the command, the units and the commit behind every number.
 - Report unfavorable results and rejected runs.
-- Do not commit generated result files.
+- Do not commit generated result files, except the raw result of a published report.

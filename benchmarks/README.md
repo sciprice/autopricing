@@ -16,6 +16,7 @@ uv run --locked pytest benchmarks/tests
 | `synthetic.py` | Seeded data-generating processes with known expected units |
 | `methods.py` | Method interface, AutoPricing adapter and independent baselines |
 | `evaluate.py` | Harness-owned splits, integrity checks, metrics, comparisons and summaries |
+| `report.py` | Tables of a published report, rendered from its raw JSON result |
 | `run.py` | Command line, environment capture, JSON and CSV output |
 | `workloads.py` | Computational workloads with untimed, cached setup |
 | `kernels.py` | Alternative computation strategies with parity to the public API |
@@ -24,5 +25,5 @@ uv run --locked pytest benchmarks/tests
 | `schemas/result.schema.json` | Result format, version 2 |
 | `tests/` | Reproducibility, ground-truth, harness and workload tests |
 
-Results contain synthetic data only. Do not commit generated results. To add a scenario
-or a baseline, follow [Extend AutoPricing](../docs/extending.md).
+Results contain synthetic data only. Do not commit generated results, except the raw
+result of a published report in `docs/reports/`. To add a scenario or a baseline, follow [Extend AutoPricing](../docs/extending.md).

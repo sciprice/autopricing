@@ -86,8 +86,8 @@ block above.
   identification evidence.
 - **The baselines are simple.** On synthetic data with constant-elasticity demand, a
   log-log regression recovers the price response far better than AutoPricing does. The
-  [roadmap](https://github.com/sciprice/autopricing/blob/main/ROADMAP.md#findings-from-the-first-baseline-comparison) records this and other
-  unfavorable results.
+  [benchmark report](https://sciprice.github.io/autopricing/reports/2026-12-synthetic-benchmark/)
+  shows this and other unfavorable results.
 
 ## Use your own data
 
