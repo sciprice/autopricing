@@ -38,6 +38,8 @@ observed periods for testing and the previous 14 for model selection. Choose blo
 in advance based on the decision horizon and available history. A short validation block can
 pick the wrong model by chance. In [synthetic tests](reports/2026-12-selection-stability.md)
 with 98 days before the test block, validating on 56 days was more reliable than on 14.
+The exception was [demand that had come to depend less on price](reports/2026-12-demand-drift.md).
+If you suspect that, use a short validation block that covers only recent days.
 Inspect `validation_mae`,
 `test_mae`, and `mean_baseline_test_mae` on the result. Call
 `study.scenarios([price_a, price_b], unit_cost=cost)` to compare caller-selected prices.

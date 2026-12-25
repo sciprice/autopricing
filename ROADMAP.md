@@ -345,6 +345,10 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
   compares one and four origins on 500 new seeds. A 56-day validation block cut the average
   contribution lost and is available in 0.1.0. Rolling selection did not beat it by the margin
   fixed in advance, so it is not proposed for the package.
+- **A4 follow-up (2026-12-25).** The [demand drift report](docs/reports/2026-12-demand-drift.md)
+  repeats the comparison with changing demand. The longer block helped in four of eight kinds of
+  change and hurt in three, mainly when price came to matter less. The advice stays with that
+  exception. Fitting on recent days only is untested.
 - **A5 acceptance.** Download script pins a SHA-256 and documents cleaning, returns and
   cancellations. Results are labeled observational.
 - **A6 acceptance.** Every published number links to the commit, command, environment
