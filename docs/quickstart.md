@@ -35,7 +35,10 @@ them has an upper bound just below 12.99 and rejects that price.
 
 Call `fit_demand(rows, validation_size=14, test_size=14)` to reserve the last 14
 observed periods for testing and the previous 14 for model selection. Choose block sizes
-in advance based on the decision horizon and available history. Inspect `validation_mae`,
+in advance based on the decision horizon and available history. A short validation block can
+pick the wrong model by chance. In [synthetic tests](reports/2026-12-selection-stability.md)
+with 98 days before the test block, validating on 56 days was more reliable than on 14.
+Inspect `validation_mae`,
 `test_mae`, and `mean_baseline_test_mae` on the result. Call
 `study.scenarios([price_a, price_b], unit_cost=cost)` to compare caller-selected prices.
 Use the same currency and unit basis for price and cost.

@@ -18,6 +18,7 @@ nav:
   - Architecture: architecture.md
   - Reports:
       - Synthetic benchmark, December 2026: reports/2026-12-synthetic-benchmark.md
+      - Selection stability, December 2026: reports/2026-12-selection-stability.md
       - Profiling, December 2026: reports/2026-12-profiling.md
   - Decisions:
       - Benchmark infrastructure: decisions/0001-benchmark-infrastructure.md

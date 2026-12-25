@@ -17,6 +17,7 @@ uv run --locked pytest benchmarks/tests
 | `methods.py` | Method interface, AutoPricing adapter and independent baselines |
 | `evaluate.py` | Harness-owned splits, integrity checks, metrics, comparisons and summaries |
 | `report.py` | Tables of a published report, rendered from its raw JSON result |
+| `rolling.py` | Comparison of model selection over one or several origins |
 | `run.py` | Command line, environment capture, JSON and CSV output |
 | `workloads.py` | Computational workloads with untimed, cached setup |
 | `kernels.py` | Alternative computation strategies with parity to the public API |
