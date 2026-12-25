@@ -179,8 +179,8 @@ separate NumPy calculation also matched every choice.
 ## Limits
 
 - The data is synthetic and demand never changes over time. If your demand drifts, a longer
-  validation block judges models on older days, after training on fewer. That cost is not
-  measured here.
+  validation block judges models on older days, after training on fewer. The
+  [demand drift report](2026-12-demand-drift.md) measures that cost.
 - Only one history length, 98 days, and one longer block, 56 days, were tested. This does not
   show that 56 is the best size.
 - `no-price-response` is a weak test of the second condition. When price has no effect, the

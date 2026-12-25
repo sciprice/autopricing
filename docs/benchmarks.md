@@ -183,6 +183,7 @@ benchmark executes. Those timings are not evidence of performance.
 | Synthetic demand, causal and robustness scenarios | Implemented for the current baselines |
 | Independent baselines | Log-log OLS and Poisson pseudo-maximum likelihood implemented with the standard library. [Results published](reports/2026-12-synthetic-benchmark.md) |
 | Model selection over several origins | Implemented for synthetic data. [Results published](reports/2026-12-selection-stability.md) |
+| Demand that changes over time | Implemented for the choice of validation length. [Results published](reports/2026-12-demand-drift.md) |
 | Real-world datasets | Under review for licensing and suitability |
 | Elasticity and optimization benchmarks | Waiting for the corresponding AutoPricing functionality |
 | Computational performance | Local pyperf suite implemented. No results are published yet |
