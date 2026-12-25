@@ -37,6 +37,9 @@ progress. Ask for review once the relevant checks pass and reproduction instruct
 in the pull request. Keep fixes, broad formatting changes, and dependency upgrades in
 separate pull requests unless they belong to the same change.
 
+To add a benchmark scenario or baseline, or to propose an estimator, follow
+[Extend AutoPricing](docs/extending.md).
+
 ## Report a problem or propose a method
 
 For a bug, provide a minimal synthetic or shareable reproduction, expected and observed

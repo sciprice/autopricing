@@ -14,6 +14,7 @@ nav:
   - Quickstart: quickstart.md
   - Methodology: methodology.md
   - Benchmarks: benchmarks.md
+  - Extend AutoPricing: extending.md
   - Architecture: architecture.md
   - Reports:
       - Profiling, December 2026: reports/2026-12-profiling.md

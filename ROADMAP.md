@@ -401,7 +401,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 | --- | --- | --- | --- |
 | C1 README redesign with an executable, CI-checked quickstart | P1 | — | Done in [PR #16](https://github.com/sciprice/autopricing/pull/16) |
 | C2 Workflow diagram distinguishing implemented and planned stages | P2 | C1 | Proposed |
-| C3 Extension guide for scenarios, baselines and estimators | P2 | A3 | Proposed |
+| C3 Extension guide for scenarios, baselines and estimators | P2 | A3 | Done in [PR #27](https://github.com/sciprice/autopricing/pull/27) |
 | C4 Publish documentation and benchmark methodology | P1 | Pages approval | Done in [PR #8](https://github.com/sciprice/autopricing/pull/8) |
 
 - **C1 acceptance.** Describes only current behavior. The quickstart runs in CI. Badges
@@ -413,3 +413,6 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
   decision stays open.
 - **C2 acceptance.** Accessible SVG that works in light and dark themes, with descriptive
   alternative text. Planned stages are labeled.
+- **C3 acceptance.** Examples for a scenario and a baseline run in CI against the real
+  harness. The guide states the rules the harness enforces, and sends estimator changes
+  through a proposal first.
