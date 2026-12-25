@@ -316,7 +316,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 | A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Proposed |
 | A3 Independent baselines through a method interface | P1 | A1 | Done in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
 | A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | Done in [PR #13](https://github.com/sciprice/autopricing/pull/13) |
-| A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Proposed |
+| A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | In review |
 | A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
 | A6 Published benchmark page with traceable results | P2 | A1 | Done in [PR #28](https://github.com/sciprice/autopricing/pull/28) |
 | A7 Elasticity and optimization benchmarks | P3 | Matching functionality | Blocked |
@@ -341,6 +341,10 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
   unfavorable ones.
 - **A4 acceptance.** Results report selection stability across origins. Validation
   sizes are fixed before observing outcomes.
+- **A4 progress (2026-12-25).** The [selection stability report](docs/reports/2026-12-selection-stability.md)
+  compares one and four origins on 500 new seeds. A 56-day validation block cut the average
+  contribution lost and is available in 0.1.0. Rolling selection did not beat it by the margin
+  fixed in advance, so it is not proposed for the package.
 - **A5 acceptance.** Download script pins a SHA-256 and documents cleaning, returns and
   cancellations. Results are labeled observational.
 - **A6 acceptance.** Every published number links to the commit, command, environment

@@ -6,10 +6,12 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from benchmarks.report import render
+from benchmarks import report, rolling
+from benchmarks.run import SUITE
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "benchmarks" / "schemas" / "result.schema.json"
+RENDERERS = {SUITE: report.render, rolling.SUITE: rolling.render}
 RAW_RESULTS = sorted((ROOT / "docs" / "reports").glob("*.json"))
 
 
@@ -20,7 +22,8 @@ def test_a_report_is_published():
 @pytest.mark.parametrize("raw", RAW_RESULTS, ids=lambda path: path.stem)
 def test_report_matches_its_raw_result(raw):
     result = json.loads(raw.read_text(encoding="utf-8"))
-    Draft202012Validator(json.loads(SCHEMA.read_text(encoding="utf-8"))).validate(result)
+    if result["suite"] == SUITE:
+        Draft202012Validator(json.loads(SCHEMA.read_text(encoding="utf-8"))).validate(result)
     assert result["environment"]["git_dirty"] is False
     assert len(result["environment"]["git_commit"]) == 40
 
@@ -28,5 +31,5 @@ def test_report_matches_its_raw_result(raw):
     _, _, rest = page.partition("<!-- results:start -->\n")
     generated, end, _ = rest.partition("<!-- results:end -->")
     assert end
-    assert generated.strip() == render(result).strip()
+    assert generated.strip() == RENDERERS[result["suite"]](result).strip()
     assert f"]({raw.name})" in page

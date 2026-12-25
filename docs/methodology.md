@@ -16,7 +16,9 @@
 This protocol uses a single chronological holdout. It measures errors conditional on the
 prices supplied for those periods. If you revise the model or tune decisions after
 reading the test results, evaluate the revision on a new holdout. Rolling-origin
-evaluation is a useful extension when the history and forecast horizon support it.
+evaluation is a useful extension when the history and forecast horizon support it. In a
+[synthetic comparison](reports/2026-12-selection-stability.md), a longer validation block gave
+most of its benefit.
 See [Hyndman and Athanasopoulos, Time series cross-validation](https://otexts.com/fpp3/tscv.html).
 
 ## Interpreting contribution
