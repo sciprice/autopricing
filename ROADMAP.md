@@ -316,7 +316,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 | A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Proposed |
 | A3 Independent baselines through a method interface | P1 | A1 | Done in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
 | A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | Done in [PR #13](https://github.com/sciprice/autopricing/pull/13) |
-| A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | In review |
+| A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Done in [PR #29](https://github.com/sciprice/autopricing/pull/29) |
 | A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
 | A6 Published benchmark page with traceable results | P2 | A1 | Done in [PR #28](https://github.com/sciprice/autopricing/pull/28) |
 | A7 Elasticity and optimization benchmarks | P3 | Matching functionality | Blocked |
