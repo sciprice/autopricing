@@ -1,9 +1,10 @@
 # Benchmarks
 
 SciPrice benchmarks evaluate AutoPricing against documented, reproducible evidence.
-This page describes the protocol and the current implementation status. No benchmark
-results are published yet. Published results will name the commit, environment and
-command that produced them.
+This page describes the protocol and the current implementation status. The
+[December 2026 synthetic benchmark](reports/2026-12-synthetic-benchmark.md) has the latest
+results. Every published result names the commit, environment and command that produced it,
+and links to the raw data.
 
 ## Principles
 
@@ -180,7 +181,7 @@ benchmark executes. Those timings are not evidence of performance.
 | Area | Status |
 | --- | --- |
 | Synthetic demand, causal and robustness scenarios | Implemented for the current baselines |
-| Independent baselines | Log-log OLS and Poisson pseudo-maximum likelihood implemented with the standard library. No results are published |
+| Independent baselines | Log-log OLS and Poisson pseudo-maximum likelihood implemented with the standard library. [Results published](reports/2026-12-synthetic-benchmark.md) |
 | Real-world datasets | Under review for licensing and suitability |
 | Elasticity and optimization benchmarks | Waiting for the corresponding AutoPricing functionality |
 | Computational performance | Local pyperf suite implemented. No results are published yet |
