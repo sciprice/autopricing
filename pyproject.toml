@@ -42,6 +42,8 @@ dev = [
   "pyperf>=2.11,<3",
   "pytest>=8.4,<10",
   "pytest-cov>=6,<8",
+  # Reads benchmarks/datasets/catalog.yml. MkDocs already locks it.
+  "pyyaml>=6.0.2,<7",
   "ruff>=0.11,<1",
   "twine>=6.1,<8",
 ]

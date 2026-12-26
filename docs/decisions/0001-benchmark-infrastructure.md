@@ -58,7 +58,8 @@ from shared GitHub-hosted runners.
 ## Datasets considered
 
 These notes come from a first review on 2026-12-13. The dataset catalog pull request
-must re-verify each item against the owner's current terms.
+must re-verify each item against the owner's current terms. That was done on 2026-12-25, and
+[Real-world datasets](../datasets.md) now replaces the terms and plans below.
 
 | Dataset | Use | Terms noted | Plan |
 | --- | --- | --- | --- |

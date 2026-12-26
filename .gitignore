@@ -8,6 +8,7 @@ build/
 dist/
 site/
 benchmark-results/
+benchmark-data/
 .coverage
 .hypothesis/
 .mypy_cache/
