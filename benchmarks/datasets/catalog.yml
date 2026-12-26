@@ -28,10 +28,10 @@ datasets:
           holds one file, online_retail_II.xlsx, with SHA-256
           bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980.
     acquisition:
-      mode: user_supplied
+      mode: automated
       instructions: >-
-        Download the archive from the source page (45.6 MB) and check its hash. A5 can
-        automate this, because the license allows it.
+        Run python -m benchmarks.datasets.acquire uci-online-retail-ii. It downloads 45.6 MB to
+        benchmark-data/ and checks the hash.
     schema:
       source_url: https://archive.ics.uci.edu/dataset/502/online+retail+ii
       columns:
@@ -56,8 +56,8 @@ datasets:
         Report how the 6,029 other rows with a price of zero or less are handled. They include
         every such row with a quantity of zero or less.
       - >-
-        Exclude codes that are not products, such as POST for postage. 63 codes, with 5,993
-        rows, do not have the form of five digits and optional letters.
+        Exclude codes that are not products, such as POST for postage. 62 codes, with 5,992
+        rows, do not have the form of five digits and optional letters. Trim spaces first.
       - >-
         Aggregate invoice lines to one product and day, and state how a day with several prices
         gets one price. After the steps above, 18.9% of 529,744 product-days have several.

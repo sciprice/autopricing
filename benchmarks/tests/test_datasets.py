@@ -106,4 +106,4 @@ def test_page_matches_the_catalog():
 
 def test_no_dataset_is_stored_next_to_the_catalog():
     files = {path.name for path in CATALOG.parent.iterdir() if path.name != "__pycache__"}
-    assert files == {"__init__.py", "catalog.yml"}
+    assert {name for name in files if not name.endswith(".py")} == {"catalog.yml"}

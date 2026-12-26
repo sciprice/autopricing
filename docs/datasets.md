@@ -17,7 +17,8 @@ The full record is in
 <!-- catalog:end -->
 
 *Commercial* and *Sharing* say whether the owner allows commercial use and passing on copies.
-You download every dataset yourself. The catalog records when each owner's terms were checked.
+Only Online Retail II can be downloaded by a script. You get the others yourself. The catalog
+records when each owner's terms were checked.
 
 This is a summary and not legal advice. Terms can change, so read the owner's page before you
 use a dataset.
