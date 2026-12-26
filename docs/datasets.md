@@ -25,6 +25,9 @@ use a dataset.
 ## What the review found
 
 - **Only Online Retail II has an open license.** It is the first candidate for a benchmark.
+- **Online Retail II needs care before use.** Its two sheets repeat the same nine days, from
+  2010-12-01 to 2010-12-09, so adding them together counts 22,523 rows twice. The catalog lists
+  this and the other cleaning steps.
 - **None can show a causal price response by itself.** Dominick's owner reports randomized
   price experiments, but the data manual describes no variable that identifies them. For every
   other sales dataset, no price randomization is described.
