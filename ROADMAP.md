@@ -313,7 +313,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 | Task | Priority | Depends on | Status |
 | --- | --- | --- | --- |
 | A1 Benchmark strategy, synthetic ground-truth suite and result schema | P1 | — | Done in [PR #6](https://github.com/sciprice/autopricing/pull/6) |
-| A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Review |
+| A2 Dataset catalog and acquisition instructions | P1 | A1, license decision | Done in [PR #32](https://github.com/sciprice/autopricing/pull/32) |
 | A3 Independent baselines through a method interface | P1 | A1 | Done in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
 | A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | Done in [PR #13](https://github.com/sciprice/autopricing/pull/13) |
 | A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Done in [PR #29](https://github.com/sciprice/autopricing/pull/29) |
@@ -331,8 +331,8 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
   identification assumptions for each candidate. Restricted data loads only from a
   user-supplied path. **Risk:** Terms change. Re-verify against the owner's pages.
 - **A2 progress (2026-12-25).** The [catalog](docs/datasets.md) covers six datasets, checked
-  against their owners' pages. Only Online Retail II has an open license. Its hash is not
-  recorded, because the owner publishes none and the file has not been downloaded. M5,
+  against their owners' pages. Only Online Retail II has an open license. Its hash and
+  columns are recorded from the downloaded file, whose two sheets repeat nine days. M5,
   dunnhumby and Dominick's terms rule out commercial use. **Decision:** whether SciPrice may
   publish results on them.
 - **A3 acceptance.** The harness owns splits and scoring for every method. At least one

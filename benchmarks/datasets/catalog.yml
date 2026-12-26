@@ -20,38 +20,55 @@ datasets:
         https://doi.org/10.24432/C5CG6D
     version: Donated 2019-09-20. The repository API reports a last update of 2024-01-05.
     files:
-      - name: online_retail_II.xlsx
-        sha256: null
-        hash_note: The owner publishes no hash. A5 downloads the file and pins one.
+      - name: online_retail_ii.zip
+        url: https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip
+        sha256: 572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb
+        hash_note: >-
+          Computed by SciPrice on 2026-12-25, because the owner publishes no hash. The archive
+          holds one file, online_retail_II.xlsx, with SHA-256
+          bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980.
     acquisition:
       mode: user_supplied
       instructions: >-
-        Download the file from the source page. A5 can automate this, because the license
-        allows it, once a hash is pinned.
+        Download the archive from the source page (45.6 MB) and check its hash. A5 can
+        automate this, because the license allows it.
     schema:
       source_url: https://archive.ics.uci.edu/dataset/502/online+retail+ii
       columns:
-        InvoiceNo: Invoice number. A leading letter c marks a cancellation.
-        StockCode: Product code.
+        Invoice: Invoice number. A leading letter C marks a cancellation.
+        StockCode: Product code. The file stores some as numbers and others as text.
         Description: Product name.
         Quantity: Units of the product on the invoice line.
         InvoiceDate: Date and time of the transaction.
-        UnitPrice: Price per unit in pounds sterling.
-        CustomerID: Customer number.
+        Price: Price per unit in pounds sterling.
+        Customer ID: Customer number. Missing in 243,007 rows.
         Country: Country where the customer resides.
       notes: >-
-        Names are from the source page and must be checked against the file. The page says
-        that values are missing, while the repository API says that none are.
+        Names are from the file. The source page calls them InvoiceNo, UnitPrice and
+        CustomerID. The workbook has two sheets, Year 2009-2010 with 525,461 rows and Year
+        2010-2011 with 541,910, for 1,067,371 rows in total.
     preparation:
-      - Remove or net out cancellations, and report how many rows that affects.
-      - Report how rows with a non-positive price or quantity are handled.
-      - Aggregate invoice lines to one product and day, and state how a day with several prices gets one price.
+      - >-
+        Count the overlap between the sheets once. All 1,088 invoices from 2010-12-01 to
+        2010-12-09, with 22,523 rows, are on both. Removing one copy leaves 1,044,848 rows.
+      - Remove or net out cancellations. They are 19,165 of the remaining rows.
+      - >-
+        Report how the 6,029 other rows with a price of zero or less are handled. They include
+        every such row with a quantity of zero or less.
+      - >-
+        Exclude codes that are not products, such as POST for postage. 63 codes, with 5,993
+        rows, do not have the form of five digits and optional letters.
+      - >-
+        Aggregate invoice lines to one product and day, and state how a day with several prices
+        gets one price. After the steps above, 18.9% of 529,744 product-days have several.
       - Decide whether a day without a sale is zero demand or a product not on offer. The file does not say.
     tasks:
       - Predictive accuracy on real daily units
     limitations:
       - One UK online retailer of gifts, from 2009-12-01 to 2011-12-09.
-      - Many customers are wholesalers, so a few large orders can dominate a day.
+      - Many customers are wholesalers, so a few large orders can dominate a day. The median line has 3 units and the largest 80,995.
+      - Sales occur on 604 of 739 calendar days, so a day without any sale is often a closed day.
+      - 1,703 of 4,707 products sold on at least 112 days, the length of the synthetic series.
       - No costs, so contribution cannot be measured.
       - Prices are known only when something sold.
       - Customer numbers are pseudonymous. Do not publish customer-level rows.
