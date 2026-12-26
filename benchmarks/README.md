@@ -13,6 +13,7 @@ uv run --locked pytest benchmarks/tests
 
 | Path | Responsibility |
 | --- | --- |
+| `datasets/catalog.yml` | Real-world datasets considered, with terms, limitations and how to get them |
 | `synthetic.py` | Seeded data-generating processes with known expected units |
 | `methods.py` | Method interface, AutoPricing adapter and independent baselines |
 | `evaluate.py` | Harness-owned splits, integrity checks, metrics, comparisons and summaries |
@@ -26,7 +27,8 @@ uv run --locked pytest benchmarks/tests
 | `performance.py` | pyperf suite over the workloads and, with `--suite kernels`, the kernels |
 | `profiling.py` | cProfile summaries of the workloads |
 | `schemas/result.schema.json` | Result format, version 2 |
+| `schemas/dataset-catalog.schema.json` | Dataset catalog format and download rules |
 | `tests/` | Reproducibility, ground-truth, harness and workload tests |
 
-Results contain synthetic data only. Do not commit generated results, except the raw
+Results contain synthetic data only, and no real-world dataset is stored here. Do not commit generated results, except the raw
 result of a published report in `docs/reports/`. To add a scenario or a baseline, follow [Extend AutoPricing](../docs/extending.md).

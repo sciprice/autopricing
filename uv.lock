@@ -99,6 +99,7 @@ dev = [
     { name = "pyperf" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "pyyaml" },
     { name = "ruff" },
     { name = "twine" },
 ]
@@ -118,6 +119,7 @@ dev = [
     { name = "pyperf", specifier = ">=2.11,<3" },
     { name = "pytest", specifier = ">=8.4,<10" },
     { name = "pytest-cov", specifier = ">=6,<8" },
+    { name = "pyyaml", specifier = ">=6.0.2,<7" },
     { name = "ruff", specifier = ">=0.11,<1" },
     { name = "twine", specifier = ">=6.1,<8" },
 ]

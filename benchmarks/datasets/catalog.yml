@@ -1,0 +1,296 @@
+# Candidate real-world datasets for AutoPricing benchmarks.
+# Terms are summaries, not legal advice. Read the owner's page before using a dataset.
+# No dataset is stored in this repository. See docs/datasets.md.
+version: 1
+datasets:
+  - id: uci-online-retail-ii
+    name: Online Retail II
+    owner: Daqing Chen, through the UCI Machine Learning Repository
+    source_url: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+    terms:
+      url: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+      verified_on: "2026-12-25"
+      license: CC-BY-4.0
+      summary: Sharing and adaptation for any purpose with appropriate credit.
+      commercial_use: allowed
+      redistribution: allowed
+      agreement_required: false
+      attribution: >-
+        Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning Repository.
+        https://doi.org/10.24432/C5CG6D
+    version: Donated 2019-09-20. The repository API reports a last update of 2024-01-05.
+    files:
+      - name: online_retail_II.xlsx
+        sha256: null
+        hash_note: The owner publishes no hash. A5 downloads the file and pins one.
+    acquisition:
+      mode: user_supplied
+      instructions: >-
+        Download the file from the source page. A5 can automate this, because the license
+        allows it, once a hash is pinned.
+    schema:
+      source_url: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+      columns:
+        InvoiceNo: Invoice number. A leading letter c marks a cancellation.
+        StockCode: Product code.
+        Description: Product name.
+        Quantity: Units of the product on the invoice line.
+        InvoiceDate: Date and time of the transaction.
+        UnitPrice: Price per unit in pounds sterling.
+        CustomerID: Customer number.
+        Country: Country where the customer resides.
+      notes: >-
+        Names are from the source page and must be checked against the file. The page says
+        that values are missing, while the repository API says that none are.
+    preparation:
+      - Remove or net out cancellations, and report how many rows that affects.
+      - Report how rows with a non-positive price or quantity are handled.
+      - Aggregate invoice lines to one product and day, and state how a day with several prices gets one price.
+      - Decide whether a day without a sale is zero demand or a product not on offer. The file does not say.
+    tasks:
+      - Predictive accuracy on real daily units
+    limitations:
+      - One UK online retailer of gifts, from 2009-12-01 to 2011-12-09.
+      - Many customers are wholesalers, so a few large orders can dominate a day.
+      - No costs, so contribution cannot be measured.
+      - Prices are known only when something sold.
+      - Customer numbers are pseudonymous. Do not publish customer-level rows.
+    identification: >-
+      Observational. No price randomization is described. Prices may depend on order size,
+      customer or season, so a fitted slope is not a causal price response.
+
+  - id: dominicks-finer-foods
+    name: Dominick's Finer Foods
+    owner: James M. Kilts Center, University of Chicago Booth School of Business
+    source_url: https://www.chicagobooth.edu/research/kilts/research-data/dominicks
+    terms:
+      url: https://www.chicagobooth.edu/research/kilts/research-data/dominicks
+      verified_on: "2026-12-25"
+      license: null
+      summary: Academic research purposes only.
+      commercial_use: not_allowed
+      redistribution: unclear
+      agreement_required: false
+      attribution: >-
+        Acknowledge the James M. Kilts Center, University of Chicago Booth School of
+        Business, in any working paper or publication that uses the data.
+    version: Data manual created July 2013 and updated October 2018.
+    files:
+      - name: One product file (upcxxx) and one movement file (wxxx) per category
+        sha256: null
+        hash_note: The owner publishes no hashes. Record the hash of each file used.
+    acquisition:
+      mode: user_supplied
+      instructions: >-
+        Confirm that your use is academic research, then download the product and movement
+        files for a category from the source page.
+    schema:
+      source_url: https://www.chicagobooth.edu/-/media/enterprise/centers/kilts/datasets/dominicks-dataset/dominicks-manual-and-codebook_kiltscenter.pdf
+      columns:
+        upc: Product code, the key to the product file.
+        store: Store number.
+        week: Week number. Week 1 starts 1989-09-14 and week 400 ends 1997-05-14.
+        move: Units sold, counting items and not bundles.
+        price: Retail price of the bundle.
+        qty: Number of items in the bundle.
+        profit: Gross margin in percent of the price.
+        sale: Promotion code. B is a bonus buy, C a coupon and S a price reduction.
+        ok: 1 for valid data and 0 for data that the owner considers suspect.
+      notes: Movement files. Dollar sales equal price x move / qty.
+    preparation:
+      - Remove rows with ok equal to 0, as the owner does.
+      - Divide price by qty to get the price per item.
+      - Derive unit cost as price per item x (1 - profit / 100), and label it average acquisition cost.
+      - Keep one store, or state how stores in different price zones are combined.
+    tasks:
+      - Predictive accuracy on weekly units
+      - Contribution under average acquisition cost
+    limitations:
+      - One Chicago grocery chain, from 1989 to 1997.
+      - Cost is the average acquisition cost of inventory, which lags replacement cost.
+      - A missing promotion code does not mean that there was no promotion.
+      - The manual does not say how weeks without sales are recorded.
+    identification: >-
+      Treat as observational. The owner reports randomized experiments in more than 25
+      categories, but the manual describes no variable that identifies them. Promotions
+      change price and demand together.
+
+  - id: m5-forecasting-accuracy
+    name: M5 Forecasting Accuracy
+    owner: University of Nicosia, hosted by Kaggle with Walmart sales
+    source_url: https://www.kaggle.com/competitions/m5-forecasting-accuracy/data
+    terms:
+      url: https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules
+      verified_on: "2026-12-25"
+      license: null
+      summary: >-
+        Non-commercial purposes only, including academic research and education. The data
+        must not be passed to anyone who has not accepted the rules.
+      commercial_use: not_allowed
+      redistribution: not_allowed
+      agreement_required: true
+      attribution: null
+    version: Competition of 2020. Rules updated 2020-03-24.
+    files:
+      - name: calendar.csv
+        sha256: null
+        hash_note: Not available without accepting the rules.
+      - name: sales_train_evaluation.csv
+        sha256: null
+        hash_note: Not available without accepting the rules.
+      - name: sell_prices.csv
+        sha256: null
+        hash_note: Not available without accepting the rules.
+    acquisition:
+      mode: user_supplied
+      instructions: >-
+        Sign in to Kaggle, read and accept the competition rules yourself, then download the
+        files from the source page.
+    schema:
+      source_url: https://www.kaggle.com/competitions/m5-forecasting-accuracy/data
+      columns: {}
+      notes: >-
+        Kaggle shows columns only after the rules are accepted. The page describes daily
+        unit sales per product and store, prices per store and date, and a calendar.
+    preparation:
+      - Join units to prices through the calendar.
+      - State how days before a product was first priced are treated.
+    tasks:
+      - Predictive accuracy on daily units
+      - Computational scale
+    limitations:
+      - No costs, so contribution cannot be measured.
+      - The rules rule out commercial use.
+    identification: >-
+      Observational. No price randomization is described, so a fitted slope is not a causal
+      price response.
+
+  - id: dunnhumby-breakfast-at-the-frat
+    name: Breakfast at the Frat
+    owner: dunnhumby
+    source_url: https://www.dunnhumby.com/source-files/
+    terms:
+      url: https://www.dunnhumby.com/terms-and-conditions/
+      verified_on: "2026-12-25"
+      license: null
+      summary: >-
+        The site's general terms allow a single, unmodified copy for research, personal or
+        non-commercial purposes. The download form links to them as its terms of use.
+      commercial_use: not_allowed
+      redistribution: not_allowed
+      agreement_required: true
+      attribution: null
+    version: Not stated by the owner.
+    files:
+      - name: dunnhumby_Breakfast-at-the-Frat.zip
+        sha256: null
+        hash_note: Not available without accepting the terms.
+    acquisition:
+      mode: user_supplied
+      instructions: >-
+        Read and accept the terms yourself in the download form on the source page, which
+        emails a link. Ask dunnhumby whether preparing the data counts as modifying it.
+    schema:
+      source_url: https://www.dunnhumby.com/source-files/
+      columns: {}
+      notes: >-
+        The page describes units, households, visits and spend by product, store and week,
+        with base price, shelf price and promotional support. Column names are not public.
+    preparation:
+      - Use the shelf price as the offered price, and keep promotion fields for diagnosis.
+      - Keep one store, or state how stores are combined.
+    tasks:
+      - Predictive accuracy on weekly units
+    limitations:
+      - A small set of products in four grocery categories, over 156 weeks.
+      - The owner calls it a representation of sales, so it may not be raw records.
+      - No costs are described.
+    identification: >-
+      Observational. Promotions change price, display and demand together, so a slope from
+      price alone also contains the effect of promotional support.
+
+  - id: dunnhumby-complete-journey
+    name: The Complete Journey
+    owner: dunnhumby
+    source_url: https://www.dunnhumby.com/source-files/
+    terms:
+      url: https://www.dunnhumby.com/terms-and-conditions/
+      verified_on: "2026-12-25"
+      license: null
+      summary: >-
+        The site's general terms allow a single, unmodified copy for research, personal or
+        non-commercial purposes. The download form links to them as its terms of use.
+      commercial_use: not_allowed
+      redistribution: not_allowed
+      agreement_required: true
+      attribution: null
+    version: Not stated by the owner.
+    files:
+      - name: dunnhumby_The-Complete-Journey.zip
+        sha256: null
+        hash_note: Not available without accepting the terms.
+    acquisition:
+      mode: user_supplied
+      instructions: >-
+        Read and accept the terms yourself in the download form on the source page, which
+        emails a link. Ask dunnhumby whether preparing the data counts as modifying it.
+    schema:
+      source_url: https://www.dunnhumby.com/source-files/
+      columns: {}
+      notes: >-
+        The page describes household transactions over two years, with customer attributes
+        and direct marketing history. Column names are not public.
+    preparation:
+      - Aggregate household transactions to one product and period.
+      - State how discounts and coupons enter the price.
+    tasks:
+      - Predictive accuracy on units bought by the sampled households
+    limitations:
+      - 2,500 households who shop often, so totals are not store demand.
+      - No costs are described.
+      - Household-level records. Do not publish them.
+    identification: >-
+      Observational. Households receive targeted marketing, so price and demand can move
+      together for reasons that the data do not record.
+
+  - id: pyblp-nevo-cereal
+    name: PyBLP cereal example
+    owner: PyBLP authors, from code by Aviv Nevo
+    source_url: https://pyblp.readthedocs.io/en/stable/_api/pyblp.data.html
+    terms:
+      url: https://github.com/jeffgortmaker/pyblp/blob/master/LICENSE.txt
+      verified_on: "2026-12-25"
+      license: null
+      summary: The PyBLP software is MIT. It states no separate terms for the data.
+      commercial_use: unclear
+      redistribution: unclear
+      agreement_required: false
+      attribution: Cite PyBLP and Nevo (2000a).
+    version: PyBLP 1.3.0
+    files:
+      - name: pyblp-1.3.0.tar.gz
+        sha256: 589fc86696b4fcb0e5329d4ca61a6ded2e79ef188e62eab6119b980b8f516c96
+        hash_note: Hash of the source archive as published by PyPI.
+    acquisition:
+      mode: user_supplied
+      instructions: >-
+        Install PyBLP 1.3.0 in a separate environment and read the file at
+        pyblp.data.NEVO_PRODUCTS_LOCATION. Do not add PyBLP to this project's dependencies.
+    schema:
+      source_url: https://pyblp.readthedocs.io/en/stable/_notebooks/tutorial/logit_nested.html
+      columns:
+        market_ids: Market identifier.
+        shares: Market share of the product, between 0 and 1.
+        prices: Product price, always treated as endogenous by PyBLP.
+        demand_instruments0: First of the numbered excluded demand instruments.
+      notes: Only the columns that the tutorial names as reserved are listed.
+    preparation:
+      - None proposed. Market shares are not units per period, so fit_demand cannot use them.
+    tasks:
+      - Validating a future estimator of substitution between products
+    limitations:
+      - The owner describes the cereal data as fake.
+      - The data have market shares and not a time series of units, so AutoPricing cannot use them now.
+    identification: >-
+      Instruments are supplied for a structural model of demand. They do not make a
+      price-only regression causal.
