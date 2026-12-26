@@ -18,6 +18,7 @@ nav:
   - Extend AutoPricing: extending.md
   - Architecture: architecture.md
   - Reports:
+      - Real sales, December 2026: reports/2026-12-online-retail.md
       - Synthetic benchmark, December 2026: reports/2026-12-synthetic-benchmark.md
       - Recent days only, December 2026: reports/2026-12-recent-days.md
       - Demand drift, December 2026: reports/2026-12-demand-drift.md

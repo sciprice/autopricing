@@ -14,6 +14,9 @@ uv run --locked pytest benchmarks/tests
 | Path | Responsibility |
 | --- | --- |
 | `datasets/catalog.yml` | Real-world datasets considered, with terms, limitations and how to get them |
+| `datasets/acquire.py` | Download of datasets that the catalog allows, with pinned hashes |
+| `datasets/online_retail.py` | Order lines of UCI Online Retail II to daily series |
+| `online_retail.py` | Comparison of predictions on those real sales |
 | `synthetic.py` | Seeded data-generating processes with known expected units |
 | `methods.py` | Method interface, AutoPricing adapter and independent baselines |
 | `evaluate.py` | Harness-owned splits, integrity checks, metrics, comparisons and summaries |
@@ -30,5 +33,6 @@ uv run --locked pytest benchmarks/tests
 | `schemas/dataset-catalog.schema.json` | Dataset catalog format and download rules |
 | `tests/` | Reproducibility, ground-truth, harness and workload tests |
 
-Results contain synthetic data only, and no real-world dataset is stored here. Do not commit generated results, except the raw
+No real-world dataset is stored here. Published results on real sales hold errors by product
+and block, and no order or customer. Do not commit generated results, except the raw
 result of a published report in `docs/reports/`. To add a scenario or a baseline, follow [Extend AutoPricing](../docs/extending.md).

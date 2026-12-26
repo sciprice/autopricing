@@ -184,7 +184,7 @@ benchmark executes. Those timings are not evidence of performance.
 | Independent baselines | Log-log OLS and Poisson pseudo-maximum likelihood implemented with the standard library. [Results published](reports/2026-12-synthetic-benchmark.md) |
 | Model selection over several origins | Implemented for synthetic data. [Results published](reports/2026-12-selection-stability.md) |
 | Demand that changes over time | Implemented for the choice of [validation length](reports/2026-12-demand-drift.md) and [history length](reports/2026-12-recent-days.md) |
-| Real-world datasets | [Terms and suitability reviewed](datasets.md). No benchmark uses real data yet |
+| Real-world datasets | [First benchmark on real sales published](reports/2026-12-online-retail.md). [Terms and suitability of others reviewed](datasets.md) |
 | Elasticity and optimization benchmarks | Waiting for the corresponding AutoPricing functionality |
 | Computational performance | Local pyperf suite implemented. No results are published yet |
 | Python and Rust comparisons | Planned only if profiling identifies a justified native kernel |

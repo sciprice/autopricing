@@ -317,7 +317,7 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 | A3 Independent baselines through a method interface | P1 | A1 | Done in [PR #11](https://github.com/sciprice/autopricing/pull/11) |
 | A3b Poisson pseudo-maximum-likelihood baseline that keeps zero-unit periods | P1 | A3 | Done in [PR #13](https://github.com/sciprice/autopricing/pull/13) |
 | A4 Rolling-origin evaluation protocol for benchmarks | P2 | A1 | Done in [PR #29](https://github.com/sciprice/autopricing/pull/29) |
-| A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Proposed |
+| A5 First real-data adapter (UCI Online Retail II) | P2 | A2 | Review |
 | A6 Published benchmark page with traceable results | P2 | A1 | Done in [PR #28](https://github.com/sciprice/autopricing/pull/28) |
 | A7 Elasticity and optimization benchmarks | P3 | Matching functionality | Blocked |
 
@@ -360,6 +360,11 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
   detect changes in demand.
 - **A5 acceptance.** Download script pins a SHA-256 and documents cleaning, returns and
   cancellations. Results are labeled observational.
+- **A5 progress (2026-12-26).** The [real sales report](docs/reports/2026-12-online-retail.md)
+  covers 2,912 series. AutoPricing's error was 3.8 points below that of average sales, but the
+  median of past sales and both constant-elasticity baselines did better. **Decision:** whether
+  to propose a median candidate or a constant-elasticity model for the package. New estimators
+  are deferred until then.
 - **A6 acceptance.** Every published number links to the commit, command, environment
   and raw result. Methodology and status are published while no results exist.
 - **A6 progress (2026-12-24).** The [first report](docs/reports/2026-12-synthetic-benchmark.md)
