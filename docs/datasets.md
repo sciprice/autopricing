@@ -1,7 +1,9 @@
 # Real-world datasets
 
 This page lists the public datasets considered for AutoPricing benchmarks, and what their
-owners allow. **No benchmark uses real data yet**, and no dataset is stored in the repository.
+owners allow. One of them, Online Retail II, is used in the
+[first benchmark on real sales](reports/2026-12-online-retail.md). No dataset is stored in the
+repository.
 The full record is in
 [`benchmarks/datasets/catalog.yml`](https://github.com/sciprice/autopricing/blob/main/benchmarks/datasets/catalog.yml).
 
@@ -25,7 +27,7 @@ use a dataset.
 
 ## What the review found
 
-- **Only Online Retail II has an open license.** It is the first candidate for a benchmark.
+- **Only Online Retail II has an open license.** It is used in the first benchmark.
 - **Online Retail II needs care before use.** Its two sheets repeat the same nine days, from
   2010-12-01 to 2010-12-09, so adding them together counts 22,523 rows twice. The catalog lists
   this and the other cleaning steps.

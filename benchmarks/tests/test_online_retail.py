@@ -2,10 +2,12 @@
 
 import copy
 import io
+import json
 import random
 import zipfile
 from datetime import date, timedelta
 from math import sqrt
+from pathlib import Path
 
 import pytest
 
@@ -304,3 +306,18 @@ def test_restricted_datasets_are_never_downloaded(tmp_path):
                 acquire.download(item, tmp_path, _serve(b"data"))
     with pytest.raises(acquire.AcquisitionError, match="not in the catalog"):
         acquire.entry("unknown")
+
+
+# --- Published result -------------------------------------------------------------
+
+
+def test_the_published_result_uses_the_pinned_archive_and_the_catalog_counts():
+    root = Path(__file__).resolve().parents[2]
+    raw = root / "docs" / "reports" / "2026-12-online-retail.json"
+    dataset = json.loads(raw.read_text(encoding="utf-8"))["dataset"]
+    item = acquire.entry(retail.DATASET_ID)
+    assert dataset["archive_sha256"] == item["files"][0]["sha256"]
+    assert dataset["attribution"] == item["terms"]["attribution"]
+    record = " ".join([item["schema"]["notes"], *item["preparation"]])
+    for step in ("rows", "repeated_rows", "cancellation_rows", "nonpositive_rows"):
+        assert f"{dataset['counts'][step]:,}" in record

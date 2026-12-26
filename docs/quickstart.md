@@ -73,6 +73,10 @@ units stay the same. Do not read that as a reason to raise prices. When units ri
 price, prices may have been set high because demand was expected to be high. Passing every
 check does not show what would happen if you changed a price.
 
+If a few large orders dominate your sales, also compare `study.test_mae` with the error of the
+median of your past units. In a [benchmark on real sales](reports/2026-12-online-retail.md), the
+median predicted a typical day better than AutoPricing did.
+
 ## Many candidate prices
 
 `study.scenario_batch(prices, unit_cost=cost)` returns the same projections as

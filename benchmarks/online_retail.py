@@ -201,21 +201,23 @@ def _share(count: int, total: int) -> str:
 
 
 def _methods_table(series: list[dict]) -> list[str]:
-    rows = []
+    """Two tables, because one with every column is too wide for a phone."""
+    levels, comparisons = [], []
     for name in METHODS:
         errors = [e for s in series if (e := s["scaled_error"][name]) is not None]
-        row = [f"`{name}`", str(len(errors)), f"{100 * fmean(errors):.1f}%"]
-        row.append(f"{100 * median(errors):.1f}%")
+        average, middle = (f"{100 * f(errors):.1f}%" for f in (fmean, median))
+        levels.append([f"`{name}`", str(len(errors)), average, middle])
         if name == REFERENCE:
-            rows.append([*row, "", ""])
             continue
         paired = differences(series, name, REFERENCE)
         better = sum(value < 0 for _, value in paired)
         worse = sum(value > 0 for _, value in paired)
-        counts = f"{_share(better, len(paired))} / {_share(worse, len(paired))}"
-        rows.append([*row, _interval(clustered_interval(paired)), counts])
-    header = ["Method", "Series", "Average", "Median", "Minus `mean`", "Better / worse"]
-    return _table(header, rows)
+        shares = [_share(count, len(paired)) for count in (better, worse)]
+        comparisons.append([f"`{name}`", _interval(clustered_interval(paired)), *shares])
+    return [
+        *_table(["Method", "Series", "Average", "Median"], levels),
+        *_table(["Method", f"Minus `{REFERENCE}`", "Better", "Worse"], comparisons),
+    ]
 
 
 def _quarters_table(series: list[dict]) -> list[str]:
@@ -297,7 +299,7 @@ def render(result: dict) -> str:
         "more accurate. The 95% intervals are in parentheses.",
         *("", *_questions_table(main)),
         *("### Scaled error of each method", ""),
-        "*Better / worse* is the share of series in which the method beat `mean` or lost to it.",
+        "*Better* and *Worse* are the shares of series in which a method beat or lost to `mean`.",
         *("", *_methods_table(main)),
         *("### By quarter", "", *_quarters_table(main)),
         *("### Sensitivity: the average price paid as the price of the day", ""),
