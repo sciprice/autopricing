@@ -122,7 +122,11 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--scale"]:
+    if sys.argv[1:] == ["--uncertainty"]:
+        from uncertainty import run
+
+        run()
+    elif sys.argv[1:2] == ["--scale"]:
         from scale import run
 
         run()

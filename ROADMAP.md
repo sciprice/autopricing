@@ -459,7 +459,7 @@ Keep the base installation dependency-free.
 | O5 Compare with exhaustive search and qualify larger workloads | P1 | O4 | Scale measured, qualification open |
 | O6 Decide on an optional, solver-independent portfolio API | P2 | O1–O5, API review | Blocked |
 | O7 Study multi-period markdowns and shared inventory | P3 | O6 | Proposed |
-| O8 Evaluate decisions under demand uncertainty | P3 | O3, O6 | Proposed |
+| O8 Evaluate decisions under demand uncertainty | P3 | O3, O6 | Isolated stress test complete, integration open |
 
 For O5, verify exact objectives and feasibility, including ties and contradictory
 rules. Distinguish proven optima from time-limited solutions and unknown results.
@@ -475,3 +475,11 @@ was faster at three products and CP-SAT at six and nine. The [weekly catalog ben
 covers 100, 1,000 and 10,000 products. One worker matched greedy at the largest
 size within 30 seconds. Eight workers proved all three optima in under 12 seconds
 each. Rounding, overflow and platform review remain open. The package stays dependency-free.
+
+**O8 preliminary evidence.** The [paired stress test](experiments/uncertainty.md)
+uses fixed synthetic decisions outside the package. With independent level and
+slope noise, CP-SAT improved median contribution over greedy at all three sizes
+but exceeded markdown budgets more often. Reassigning price sensitivities made
+unchanged prices preferable in most draws. Test budget reserves and a rule for
+keeping current prices when response estimates are unreliable. O3 and O6 remain
+prerequisites for evaluating an integrated optimizer.
