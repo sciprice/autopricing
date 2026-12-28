@@ -491,3 +491,11 @@ stresses ruled out all price increases on these catalogs. It lost to unchanged
 prices under flat response. No markdown budget overrun was observed and the
 reserve never bound. Separate reserve-only tests and evidence for when to
 abstain remain open. No adoption decision follows from this comparison.
+
+**O8 adaptive comparison.** In the [historical confidence benchmark](experiments/adaptive.md),
+adaptive decisions led on mixed synthetic catalogs at 1,000 and 10,000 items.
+Standard CP-SAT led with accurate forecasts. Risk-aware pricing led after a
+sudden change. With identical future demand at 10,000 products, the adaptive
+gain over holding was 1.26% with historical warning and −2.67% without it.
+Test gradual drift, detection delay and equal access to historical evidence
+before deciding how to use these experimental policies.
