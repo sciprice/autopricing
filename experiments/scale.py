@@ -97,7 +97,26 @@ def benchmark(rows, workers=1, *, include_steps=False):
     baseline = evaluate(rows, hint)
     if not baseline or baseline["cents"] < current["cents"]:
         raise ValueError("Invalid greedy plan")
+    elapsed = perf_counter() - start
+    result, plan = solve_grid(grid, slack, hint, 200 * n, workers)
+    result.update(current=current, greedy=baseline, greedy_s=elapsed)
+    if plan is not None:
+        checked = evaluate(rows, plan)
+        if not checked or checked["cents"] != result["objective"]:
+            raise ValueError("Invalid solver plan")
+        if result["bound"] < baseline["cents"]:
+            raise ValueError("Invalid bound")
+        result["plan"] = checked
+        if include_steps:
+            result["steps"] = ([0] * n, hint, plan)
+    result.pop("objective", None)
+    return result
+
+
+def solve_grid(grid, slack, hint, budget, workers):
+    """Each offer stores integer score, units above forecast and markdown cents."""
     built = perf_counter()
+    n = len(grid)
     model = cp_model.CpModel()
     flags = []
     shifts = []
@@ -113,7 +132,7 @@ def benchmark(rows, workers=1, *, include_steps=False):
     pairs = [(x, grid[i][k]) for i, xs in enumerate(flags) for k, x in xs.items()]
     model.add(sum(xs[0] for xs in flags) >= n - n // 5)
     model.add(sum(delta * x for x, (_, delta, _) in pairs) <= slack)
-    model.add(sum(spend * x for x, (_, _, spend) in pairs) <= 200 * n)
+    model.add(sum(spend * x for x, (_, _, spend) in pairs) <= budget)
     model.maximize(sum(v * x for x, (v, _, _) in pairs))
     solver = cp_model.CpSolver()
     solver.parameters.num_workers = workers
@@ -126,28 +145,22 @@ def benchmark(rows, workers=1, *, include_steps=False):
     result = dict(
         n=n,
         workers=workers,
-        current=current,
-        greedy=baseline,
         status=solver.status_name(status),
-        greedy_s=built - start,
         build_s=ready - built,
         solve_s=end - ready,
     )
+    plan = None
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         plan = []
         for xs in flags:
             (step,) = (k for k, x in xs.items() if solver.value(x))
             plan.append(step)
-        checked = evaluate(rows, plan)
-        if not checked or checked["cents"] != solver.objective_value:
-            raise ValueError("Invalid solver plan")
+        value = sum(row[k][0] for row, k in zip(grid, plan, strict=True))
         bound = solver.best_objective_bound
-        if bound < max(checked["cents"], baseline["cents"]):
-            raise ValueError("Invalid bound")
-        result.update(plan=checked, bound=bound, gap=(bound - checked["cents"]) / checked["cents"])
-        if include_steps:
-            result["steps"] = ([0] * n, hint, plan)
-    return result
+        if value != solver.objective_value or bound < value:
+            raise ValueError("Invalid objective or bound")
+        result.update(objective=value, bound=bound, gap=(bound - value) / max(1, abs(value)))
+    return result, plan
 
 
 def verify_small():

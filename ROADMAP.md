@@ -483,3 +483,11 @@ but exceeded markdown budgets more often. Reassigning price sensitivities made
 unchanged prices preferable in most draws. Test budget reserves and a rule for
 keeping current prices when response estimates are unreliable. O3 and O6 remain
 prerequisites for evaluating an integrated optimizer.
+
+**O8 risk-aware comparison.** On [fresh synthetic catalogs](experiments/risk.md)
+the conservative policy beat unchanged prices on average when sensitivities
+were shuffled, but gave up contribution under independent noise. Its planning
+stresses ruled out all price increases on these catalogs. It lost to unchanged
+prices under flat response. No markdown budget overrun was observed and the
+reserve never bound. Separate reserve-only tests and evidence for when to
+abstain remain open. No adoption decision follows from this comparison.
