@@ -515,3 +515,11 @@ Standard CP-SAT earned +2.42%. Targeting was poor for scattered changes.
 At 100 products the global rule activated on 84.44% of stable paths. Test
 minimum evidence gates and false alarm calibration under stockouts and
 repeated monitoring before any adoption decision.
+
+**O8 evidence-aware comparison.** The [isolated calibration study](experiments/evidence.md)
+reduced 100-product stable-path alarms from 82.22% to 2.22%, but the combined
+policy missed the 5% target in the volume surge (7.78%). Calibration alone
+explained most of the stable improvement. The forecast-based stockout
+correction increased response MAE versus capped sales on matched records in
+all 27 size and scenario combinations. Retest on unseen catalogs, separating
+alarm calibration from demand estimation. No package dependencies changed.
