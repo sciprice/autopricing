@@ -15,7 +15,7 @@ LABELS = (*POLICIES, "Hierarchy")
 GROUPS = {100: 4, 1000: 8, 10000: 20}
 
 
-def panel(rng, inputs, level, rate):
+def panel(rng, inputs, level, rate, *, records=None):
     n = len(inputs)
     idx = np.flatnonzero(rng.random(n) < 0.30)
     missing = rng.random(len(idx)) < 0.15
@@ -23,6 +23,8 @@ def panel(rng, inputs, level, rate):
     cap = (inputs[idx, 4] + divisor - 1) // divisor
     low = np.minimum(cap, rng.poisson((level[idx] + rate[idx]) / 4))
     high = np.minimum(cap, rng.poisson(np.maximum(0, level[idx] - rate[idx]) / 4))
+    if records is not None:
+        records.append((idx[~missing], cap[~missing], low[~missing], high[~missing]))
     censored = ~missing & ((low == cap) | (high == cap))
     keep = ~(missing | censored)
     cost = 100 * len(idx) + 5 * (low + high).sum()
