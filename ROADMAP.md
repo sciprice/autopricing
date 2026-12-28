@@ -455,8 +455,8 @@ Keep the base installation dependency-free.
 | O1 Define objectives, price grids, eligibility, constraints and result statuses | P1 | Methodology proposal | Proposed |
 | O2 Build a pure Python single-product reference | P1 | O1 | Proposed |
 | O3 Verify against analytical optima, boundaries and synthetic demand truth | P1 | O2, A7 coordination | Proposed |
-| O4 Prototype CP-SAT on fixed synthetic portfolios outside the package | P1 | Independent experiment | In review |
-| O5 Compare with exhaustive search and qualify larger workloads | P1 | O4 | In progress |
+| O4 Prototype CP-SAT on fixed synthetic portfolios outside the package | P1 | Independent experiment | Benchmarked |
+| O5 Compare with exhaustive search and qualify larger workloads | P1 | O4 | Small cases verified |
 | O6 Decide on an optional, solver-independent portfolio API | P2 | O1–O5, API review | Blocked |
 | O7 Study multi-period markdowns and shared inventory | P3 | O6 | Proposed |
 | O8 Evaluate decisions under demand uncertainty | P3 | O3, O6 | Proposed |
@@ -468,3 +468,8 @@ products, check rounding and overflow, and review platform and dependency suppor
 A7 remains open for end-to-end evidence. A solver can optimize supplied projections
 even when price response is unidentified. Require a policy for abstaining in that
 case and measure decision loss under model error before recommending prices.
+
+**O4–O5 evidence.** In the [isolated comparison](experiments/README.md), CP-SAT
+matched exhaustive search on 19 optimal and 11 infeasible portfolios. Enumeration
+was faster at three products and CP-SAT at six and nine. Larger workloads and
+realistic constraints remain unverified. No solver dependency was added to the package.
