@@ -5,6 +5,7 @@
 """One-day synthetic pricing comparison. Run with uv run --locked --script."""
 
 import platform
+import sys
 from itertools import product
 from random import Random
 from statistics import median
@@ -121,4 +122,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--scale"]:
+        from scale import run
+
+        run()
+    else:
+        main()
