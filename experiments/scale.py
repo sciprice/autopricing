@@ -87,7 +87,7 @@ def greedy(grid, slack):
     return plan
 
 
-def benchmark(rows, workers=1):
+def benchmark(rows, workers=1, *, include_steps=False):
     n = len(rows)
     current = evaluate(rows, [0] * n)
     start = perf_counter()
@@ -145,6 +145,8 @@ def benchmark(rows, workers=1):
         if bound < max(checked["cents"], baseline["cents"]):
             raise ValueError("Invalid bound")
         result.update(plan=checked, bound=bound, gap=(bound - checked["cents"]) / checked["cents"])
+        if include_steps:
+            result["steps"] = ([0] * n, hint, plan)
     return result
 
 
