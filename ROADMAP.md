@@ -507,3 +507,11 @@ The catalog-wide detector missed every quarter-catalog change at the two
 larger sizes. Fallback also sacrificed contribution under flat response.
 Test group-level monitoring, sparse observations and measurement costs before
 considering integration. The experiment assumes a separate randomized panel.
+
+**O8 hierarchical monitoring.** In the [sparse-panel comparison](experiments/hierarchy.md)
+with explicit observation costs, the hierarchy improved on catalog monitoring
+for clustered drift at 10,000 items (+2.10% versus +1.69% over holding).
+Standard CP-SAT earned +2.42%. Targeting was poor for scattered changes.
+At 100 products the global rule activated on 84.44% of stable paths. Test
+minimum evidence gates and false alarm calibration under stockouts and
+repeated monitoring before any adoption decision.

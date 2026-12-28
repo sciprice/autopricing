@@ -122,7 +122,11 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--monitor"]:
+    if sys.argv[1:] == ["--hierarchy"]:
+        from hierarchy import run
+
+        run()
+    elif sys.argv[1:] == ["--monitor"]:
         from monitor import run
 
         run()
