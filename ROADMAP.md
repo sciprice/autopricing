@@ -499,3 +499,11 @@ sudden change. With identical future demand at 10,000 products, the adaptive
 gain over holding was 1.26% with historical warning and −2.67% without it.
 Test gradual drift, detection delay and equal access to historical evidence
 before deciding how to use these experimental policies.
+
+**O8 drift monitoring.** In the [16-week benchmark](experiments/monitor.md),
+adaptive pricing with risk-aware fallback improved the full-horizon result
+after a sudden shift at 10,000 items from −1.21% to +1.01% versus holding.
+The catalog-wide detector missed every quarter-catalog change at the two
+larger sizes. Fallback also sacrificed contribution under flat response.
+Test group-level monitoring, sparse observations and measurement costs before
+considering integration. The experiment assumes a separate randomized panel.
