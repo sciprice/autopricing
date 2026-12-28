@@ -122,7 +122,11 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--adaptive"]:
+    if sys.argv[1:] == ["--monitor"]:
+        from monitor import run
+
+        run()
+    elif sys.argv[1:] == ["--adaptive"]:
         from adaptive import run
 
         run()
