@@ -442,3 +442,29 @@ error. `ppml` fitted all 100 runs, in at most 7 Newton iterations.
 - **C3 acceptance.** Examples for a scenario and a baseline run in CI against the real
   harness. The guide states the rules the harness enforces, and sends estimator changes
   through a proposal first.
+
+### Track D · Portfolio pricing research
+
+Keep demand estimation and business rules separate. Evaluate Google OR-Tools
+CP-SAT as an optional backend for decisions that link products. For independent
+products, scanning each price grid already gives the best modeled contribution.
+Keep the base installation dependency-free.
+
+| Task | Priority | Depends on | Status |
+| --- | --- | --- | --- |
+| O1 Define objectives, price grids, eligibility, constraints and result statuses | P1 | Methodology proposal | Proposed |
+| O2 Build a pure Python single-product reference | P1 | O1 | Proposed |
+| O3 Verify against analytical optima, boundaries and synthetic demand truth | P1 | O2, A7 coordination | Proposed |
+| O4 Prototype CP-SAT on fixed synthetic portfolios outside the package | P1 | Independent experiment | In review |
+| O5 Compare with exhaustive search and qualify larger workloads | P1 | O4 | In progress |
+| O6 Decide on an optional, solver-independent portfolio API | P2 | O1–O5, API review | Blocked |
+| O7 Study multi-period markdowns and shared inventory | P3 | O6 | Proposed |
+| O8 Evaluate decisions under demand uncertainty | P3 | O3, O6 | Proposed |
+
+For O5, verify exact objectives and feasibility, including ties and contradictory
+rules. Distinguish proven optima from time-limited solutions and unknown results.
+Before O6, measure resource use and optimality gaps at 100, 1,000 and 10,000
+products, check rounding and overflow, and review platform and dependency support.
+A7 remains open for end-to-end evidence. A solver can optimize supplied projections
+even when price response is unidentified. Require a policy for abstaining in that
+case and measure decision loss under model error before recommending prices.
