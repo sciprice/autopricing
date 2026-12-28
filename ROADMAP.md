@@ -523,3 +523,13 @@ explained most of the stable improvement. The forecast-based stockout
 correction increased response MAE versus capped sales on matched records in
 all 27 size and scenario combinations. Retest on unseen catalogs, separating
 alarm calibration from demand estimation. No package dependencies changed.
+
+**Isolated demand estimation evidence.** The [scientific library comparison](experiments/estimators.md)
+verified ordinary PPML against scikit-learn and statsmodels. With known severe
+stockouts, a censored Poisson likelihood fitted with SciPy reduced synthetic
+mean-demand MAE from 5.506 for the package to 1.250 units per day and
+elasticity MAE from 1.221 to 0.300. Under overdispersion its nominal 95%
+intervals covered only 36.5% of true elasticities. Test a censored negative
+binomial model with estimated dispersion, uncertain inventory records and
+new holdouts before an estimator proposal. Public behavior and core
+dependencies remain unchanged.
