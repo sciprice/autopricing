@@ -122,7 +122,11 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--risk"]:
+    if sys.argv[1:] == ["--adaptive"]:
+        from adaptive import run
+
+        run()
+    elif sys.argv[1:] == ["--risk"]:
         from risk import run
 
         run()
